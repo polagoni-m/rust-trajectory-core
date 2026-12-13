@@ -102,8 +102,9 @@ pub enum KktSolver {
     /// LU with full pivoting (what the C++ reference uses via Eigen).
     #[default]
     FullPivLu,
-    /// LU with partial (row) pivoting: roughly 2x cheaper, still exact for
-    /// the well-scaled systems produced here.
+    /// LU with partial (row) pivoting: the solve alone was 1.8-3.8x faster
+    /// than full pivoting in `results/bench_generation.csv`, and the two agree
+    /// within the property-test tolerance.
     PartialPivLu,
 }
 
