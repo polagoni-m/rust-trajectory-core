@@ -1,0 +1,9 @@
+# square mission from px4-offboard-autonomy, default limits
+order 4
+limits 2.0 2.0 0.95
+dt 0.05
+waypoint 0.0 0.0 3.0
+waypoint 8.0 0.0 3.0
+waypoint 8.0 8.0 4.0
+waypoint 0.0 8.0 4.0
+waypoint 0.0 0.0 3.0

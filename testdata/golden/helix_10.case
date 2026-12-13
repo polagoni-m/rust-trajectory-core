@@ -1,0 +1,14 @@
+# 10 points on a climbing helix
+order 4
+limits 2.0 2.0 0.95
+dt 0.05
+waypoint 2.0 0.0 1.0
+waypoint 1.529684 1.288435 1.3
+waypoint 0.339934 1.970899 1.6
+waypoint -1.009692 1.726419 1.9
+waypoint -1.884445 0.669976 2.2
+waypoint -1.872913 -0.701566 2.5
+waypoint -0.980522 -1.743152 2.8
+waypoint 0.373025 -1.964905 3.1
+waypoint 1.551132 -1.262533 3.4
+waypoint 1.999717 0.033628 3.7

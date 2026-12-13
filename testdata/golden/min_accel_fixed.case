@@ -1,0 +1,8 @@
+# minimum acceleration (r = 2)
+order 2
+durations 1.0 1.5 1.0
+dt 0.05
+waypoint 0.0 0.0 0.0
+waypoint 1.0 2.0 0.0
+waypoint 3.0 2.0 1.0
+waypoint 4.0 0.0 1.0

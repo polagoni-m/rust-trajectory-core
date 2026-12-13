@@ -1,0 +1,6 @@
+# one rest-to-rest segment, fixed duration
+order 4
+durations 4.0
+dt 0.05
+waypoint 0.0 0.0 0.0
+waypoint 2.0 -1.0 5.0
