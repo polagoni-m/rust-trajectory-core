@@ -1,0 +1,20 @@
+# Lets `bazel test --platforms=//platforms:linux_aarch64` run tests on the
+# x86_64 host. Bazel 8+ normally requires the test's execution platform to
+# satisfy the target platform's constraints; this test toolchain declares that
+# an x86_64 Linux executor may run aarch64 tests. It is only enabled by
+# --config=qemu_aarch64 (see .bazelrc), which also sets --run_under to
+# qemu-aarch64-static so the binaries actually execute.
+
+toolchain(
+    name = "aarch64_tests_on_x86_64_host",
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:linux",
+    ],
+    toolchain = "@bazel_tools//tools/test:empty_toolchain",
+    toolchain_type = "@bazel_tools//tools/test:default_test_toolchain_type",
+)

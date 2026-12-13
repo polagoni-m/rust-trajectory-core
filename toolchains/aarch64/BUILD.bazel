@@ -1,0 +1,102 @@
+# C/C++ toolchain targeting linux/aarch64 from an x86_64 Linux host.
+#
+# It wraps the Debian/Ubuntu cross compiler (package g++-aarch64-linux-gnu),
+# so it is *not* hermetic: the compiler is found at an absolute path on the
+# build machine. rules_rust uses this toolchain as the linker when building
+# Rust targets for --platforms=//platforms:linux_aarch64.
+
+load("@rules_cc//cc/private/toolchain:unix_cc_toolchain_config.bzl", "cc_toolchain_config")
+load("@rules_cc//cc/toolchains:cc_toolchain.bzl", "cc_toolchain")
+
+filegroup(name = "empty")
+
+cc_toolchain_config(
+    name = "aarch64_gcc_config",
+    abi_libc_version = "glibc",
+    abi_version = "gcc",
+    compile_flags = [
+        "-Wall",
+        "-fno-omit-frame-pointer",
+    ],
+    compiler = "gcc",
+    cpu = "aarch64",
+    cxx_builtin_include_directories = [
+        "/usr/aarch64-linux-gnu/include",
+        "/usr/lib/gcc-cross/aarch64-linux-gnu",
+        "/usr/include",
+    ],
+    cxx_flags = ["-std=c++17"],
+    dbg_compile_flags = ["-g"],
+    host_system_name = "x86_64-unknown-linux-gnu",
+    # LLD (apt install lld) resolves symbols independent of library order.
+    # rustc places the static C++ archives after -lstdc++/-lc on its link
+    # line, which GNU ld rejects ("DSO missing from command line").
+    # The cross gcc only searches its own directories for ld.lld, hence -B.
+    link_flags = [
+        "-B/usr/lib/llvm-18/bin",
+        "-fuse-ld=lld",
+        "-Wl,-z,relro,-z,now",
+    ],
+    link_libs = [
+        "-lstdc++",
+        "-lm",
+    ],
+    opt_compile_flags = [
+        "-g0",
+        "-O2",
+        "-DNDEBUG",
+        "-ffunction-sections",
+        "-fdata-sections",
+    ],
+    opt_link_flags = ["-Wl,--gc-sections"],
+    target_libc = "glibc",
+    target_system_name = "aarch64-unknown-linux-gnu",
+    tool_paths = {
+        "ar": "/usr/bin/aarch64-linux-gnu-ar",
+        "cpp": "/usr/bin/aarch64-linux-gnu-cpp",
+        "dwp": "/usr/bin/aarch64-linux-gnu-dwp",
+        "gcc": "/usr/bin/aarch64-linux-gnu-gcc",
+        "gcov": "/usr/bin/aarch64-linux-gnu-gcov",
+        "ld": "/usr/bin/aarch64-linux-gnu-ld",
+        "nm": "/usr/bin/aarch64-linux-gnu-nm",
+        "objcopy": "/usr/bin/aarch64-linux-gnu-objcopy",
+        "objdump": "/usr/bin/aarch64-linux-gnu-objdump",
+        "strip": "/usr/bin/aarch64-linux-gnu-strip",
+    },
+    toolchain_identifier = "aarch64-linux-gnu-gcc",
+    unfiltered_compile_flags = [
+        "-fno-canonical-system-headers",
+        "-Wno-builtin-macro-redefined",
+        "-D__DATE__=\"redacted\"",
+        "-D__TIMESTAMP__=\"redacted\"",
+        "-D__TIME__=\"redacted\"",
+    ],
+)
+
+cc_toolchain(
+    name = "aarch64_gcc",
+    all_files = ":empty",
+    ar_files = ":empty",
+    as_files = ":empty",
+    compiler_files = ":empty",
+    dwp_files = ":empty",
+    linker_files = ":empty",
+    objcopy_files = ":empty",
+    strip_files = ":empty",
+    supports_param_files = 1,
+    toolchain_config = ":aarch64_gcc_config",
+)
+
+toolchain(
+    name = "aarch64_linux_gcc_toolchain",
+    exec_compatible_with = [
+        "@platforms//cpu:x86_64",
+        "@platforms//os:linux",
+    ],
+    target_compatible_with = [
+        "@platforms//cpu:aarch64",
+        "@platforms//os:linux",
+    ],
+    toolchain = ":aarch64_gcc",
+    toolchain_type = "@rules_cc//cc:toolchain_type",
+)
