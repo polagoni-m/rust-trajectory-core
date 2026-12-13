@@ -26,6 +26,8 @@
 //! # Ok::<(), trajcore::Error>(())
 //! ```
 
+#![forbid(unsafe_code)]
+
 pub mod error;
 pub mod minsnap;
 pub mod poly;

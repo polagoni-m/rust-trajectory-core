@@ -1,5 +1,6 @@
 //! Library half of the `trajcore` command-line tool, so the commands can be
 //! tested without spawning a process.
+#![forbid(unsafe_code)]
 
 pub mod input;
 
