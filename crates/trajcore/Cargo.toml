@@ -1,0 +1,21 @@
+[package]
+name = "trajcore"
+description = "Minimum-snap trajectory generation, 1D motion profiles and a pure-pursuit tracker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["robotics", "trajectory", "minimum-snap", "motion-planning"]
+categories = ["science::robotics", "mathematics"]
+
+[dependencies]
+nalgebra.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
