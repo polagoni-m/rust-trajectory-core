@@ -1,0 +1,87 @@
+# aarch64 cross-build + QEMU user-mode test run
+date: 2026-12-13T22:40:09Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+bazel: bazel 9.3.3
+qemu: qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+cross gcc: aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+## bazel test --config=qemu_aarch64 //... (results not cached)
+Computing main repo mapping: 
+
+INFO: Analyzed 30 targets (0 packages loaded, 0 targets configured).
+INFO: Found 14 targets and 16 test targets...
+INFO: Elapsed time: 14.892s, Critical Path: 14.02s
+INFO: 16 processes: 1 internal, 29 linux-sandbox.
+INFO: Build completed successfully, 16 total actions
+//crates/trajcore:doc_test                                              SKIPPED
+//cpp_reference:golden_helix_10_test                                     PASSED in 0.6s
+    PASSED  .cpp_reference/golden_helix_10_test (0.0s)
+//cpp_reference:golden_min_accel_fixed_test                              PASSED in 0.3s
+    PASSED  .cpp_reference/golden_min_accel_fixed_test (0.0s)
+//cpp_reference:golden_min_crackle_fixed_test                            PASSED in 0.3s
+    PASSED  .cpp_reference/golden_min_crackle_fixed_test (0.0s)
+//cpp_reference:golden_random_20_test                                    PASSED in 1.5s
+    PASSED  .cpp_reference/golden_random_20_test (0.0s)
+//cpp_reference:golden_single_segment_test                               PASSED in 0.3s
+    PASSED  .cpp_reference/golden_single_segment_test (0.0s)
+//cpp_reference:golden_square_min_jerk_test                              PASSED in 1.1s
+    PASSED  .cpp_reference/golden_square_min_jerk_test (0.0s)
+//cpp_reference:golden_square_min_snap_test                              PASSED in 1.0s
+    PASSED  .cpp_reference/golden_square_min_snap_test (0.0s)
+//cpp_reference:golden_zigzag_fixed_test                                 PASSED in 0.8s
+    PASSED  .cpp_reference/golden_zigzag_fixed_test (0.0s)
+//cpp_reference:trajectory_test                                          PASSED in 0.9s
+    PASSED  Trajectory.TrapezoidalTime (0.0s)
+    PASSED  Trajectory.MinimumJerkMatchesClosedForm (0.0s)
+    PASSED  Trajectory.MinimumSnapMatchesClosedForm (0.0s)
+    PASSED  Trajectory.MinimumSnapBeatsStoppingAtEveryWaypoint (0.2s)
+    PASSED  Trajectory.RejectsInvalidInput (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.PassesThroughWaypoints/0 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.PassesThroughWaypoints/1 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.StartsAndEndsAtRest/0 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.StartsAndEndsAtRest/1 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.ContinuousUpToOrderTwoRMinusTwoAtKnots/0 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.ContinuousUpToOrderTwoRMinusTwoAtKnots/1 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/0 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/1 (0.1s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.SampleIsClampedOutsideDuration/0 (0.0s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.SampleIsClampedOutsideDuration/1 (0.0s)
+//crates/trajcore:golden_test                                            PASSED in 0.8s
+    PASSED  .crates/trajcore/golden_test (0.0s)
+//crates/trajcore:properties_test                                        PASSED in 2.1s
+    PASSED  .crates/trajcore/properties_test (0.0s)
+//crates/trajcore:unit_test                                              PASSED in 0.6s
+    PASSED  .crates/trajcore/unit_test (0.0s)
+//crates/trajcore-cli:unit_test                                          PASSED in 0.5s
+    PASSED  .crates/trajcore-cli/unit_test (0.0s)
+//crates/trajcore-cpp:live_parity_test                                   PASSED in 14.6s
+    PASSED  .crates/trajcore-cpp/live_parity_test (0.0s)
+//crates/trajcore-cpp:unit_test                                          PASSED in 0.3s
+    PASSED  .crates/trajcore-cpp/unit_test (0.0s)
+Test cases: finished with 29 passing, 0 skipped and 0 failing out of 29 test cases
+
+Executed 15 out of 16 tests: 15 tests pass and 1 was skipped.
+There were tests whose specified size is too big. Use the --test_verbose_timeout_warnings command line option to see which ones these are.
+
+## file types of the test binaries
+crates/trajcore/unit_test: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore/properties_test: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore/golden_test: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore-cli/trajcore: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore-cpp/live_parity_test: ELF 64-bit LSB pie executable, ARM aarch64
+cpp_reference/trajectory_test: ELF 64-bit LSB pie executable, ARM aarch64
+
+## Rust test binaries run directly under QEMU (per-test counts)
+crates/trajcore/unit_test: test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+crates/trajcore/properties_test: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+crates/trajcore/golden_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+crates/trajcore-cli/unit_test: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+crates/trajcore-cpp/unit_test: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+crates/trajcore-cpp/live_parity_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.22s
+
+## CLI under QEMU: trajcore plan -i testdata/waypoints/square.yaml --dt 1.0
+segments=4 duration=36.6704s max_speed=1.9000 max_accel=0.4876
+t,px,py,pz,vx,vy,vz,ax,ay,az,jx,jy,jz,sx,sy,sz
+0.000000,0.000000000,0.000000000,3.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.000000000,0.157244031,-0.009779125,-0.001222391
+1.000000,0.005608958,-0.000340951,2.999957381,0.021544437,-0.001300302,-0.000162538,0.060277246,-0.003589339,-0.000448667,0.103729633,-0.005967826,-0.000745978,0.056209235,-0.002510756,-0.000313845
+2.000000,0.076272028,-0.004486103,2.999439237,0.139847480,-0.008049389,-0.001006174,0.179546611,-0.009858395,-0.001232299,0.123550007,-0.005697357,-0.000712170,-0.011430950,0.002730080,0.000341260

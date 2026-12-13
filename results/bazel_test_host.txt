@@ -1,0 +1,18 @@
+# bazel test //... on the host ()
+//cpp_reference:golden_helix_10_test                                     PASSED in 0.2s
+//cpp_reference:golden_min_accel_fixed_test                              PASSED in 0.1s
+//cpp_reference:golden_min_crackle_fixed_test                            PASSED in 0.1s
+//cpp_reference:golden_random_20_test                                    PASSED in 1.3s
+//cpp_reference:golden_single_segment_test                               PASSED in 0.2s
+//cpp_reference:golden_square_min_jerk_test                              PASSED in 0.2s
+//cpp_reference:golden_square_min_snap_test                              PASSED in 0.3s
+//cpp_reference:golden_zigzag_fixed_test                                 PASSED in 0.2s
+//cpp_reference:trajectory_test                                          PASSED in 0.9s
+//crates/trajcore:doc_test                                               PASSED in 1.2s
+//crates/trajcore:golden_test                                            PASSED in 1.4s
+//crates/trajcore:properties_test                                        PASSED in 5.8s
+//crates/trajcore:unit_test                                              PASSED in 0.3s
+//crates/trajcore-cli:unit_test                                          PASSED in 0.1s
+//crates/trajcore-cpp:live_parity_test                                   PASSED in 38.5s
+//crates/trajcore-cpp:unit_test                                          PASSED in 0.1s
+Executed 16 out of 16 tests: 16 tests pass.
