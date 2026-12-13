@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  cargo:
+    name: cargo fmt / clippy / test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Eigen (C++ reference for the parity crate)
+        run: sudo apt-get update && sudo apt-get install -y libeigen3-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: rustfmt
+        run: cargo fmt --all --check
+      - name: clippy (pedantic, warnings are errors)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: test (default members, no C++ needed)
+        run: cargo test
+      - name: test (whole workspace, incl. live C++ parity)
+        run: cargo test --workspace
+      - name: benches compile
+        run: cargo bench -p trajcore-cpp --no-run
+
+  bazel:
+    name: bazel test //...
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lld (picked up by the auto-configured C++ toolchain)
+        run: sudo apt-get update && sudo apt-get install -y lld
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-host
+          repository-cache: true
+      - name: build
+        run: bazel build //...
+      - name: test
+        run: bazel test //...
+
+  aarch64:
+    name: aarch64 cross build + QEMU tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross toolchain, lld and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            libc6-dev-arm64-cross lld qemu-user-static
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-aarch64
+          repository-cache: true
+      - name: cross build
+        run: bazel build --config=aarch64 //...
+      - name: test under qemu-aarch64
+        run: bazel test --config=qemu_aarch64 //...
+      - name: check binary architecture
+        run: |
+          bin="$(bazel info --config=aarch64 --compilation_mode=opt bazel-bin)"
+          file "$bin/crates/trajcore-cli/trajcore" | tee /dev/stderr | grep -q "ARM aarch64"
