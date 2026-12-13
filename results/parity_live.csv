@@ -1,0 +1,9 @@
+mode,order,sets,compared,cpp_rejected,max_abs_duration_s,max_abs_position_m,max_abs_velocity,max_abs_acceleration,max_abs_jerk,max_abs_snap,max_rel_any
+fixed_durations,2,40,40,0,0.000e0,7.105e-15,8.216e-15,1.954e-14,4.974e-14,0.000e0,8.359e-15
+plan_with_limits,2,40,40,0,2.665e-15,2.309e-14,3.636e-14,3.397e-14,4.663e-15,0.000e0,3.636e-14
+fixed_durations,3,40,40,0,0.000e0,6.395e-14,1.279e-13,2.203e-13,2.046e-12,1.637e-11,6.436e-13
+plan_with_limits,3,40,40,0,5.596e-14,1.075e-13,5.304e-14,1.296e-13,2.789e-13,3.935e-13,1.268e-13
+fixed_durations,4,40,40,0,0.000e0,6.857e-12,7.422e-12,1.400e-11,6.344e-11,1.366e-9,1.034e-10
+plan_with_limits,4,40,40,0,1.574e-12,4.879e-12,3.410e-12,7.156e-12,5.489e-11,2.566e-10,5.489e-11
+fixed_durations,5,40,34,6,0.000e0,1.310e-9,1.415e-9,2.954e-9,6.866e-9,2.467e-8,1.563e-9
+plan_with_limits,5,40,35,5,5.701e-11,1.254e-10,4.292e-11,6.622e-11,1.899e-10,2.014e-9,2.014e-9
