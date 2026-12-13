@@ -1,0 +1,25 @@
+[package]
+name = "trajcore-cli"
+description = "Command-line front end for trajcore: waypoints (JSON/YAML) in, sampled trajectory (CSV) out"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "trajcore"
+path = "src/main.rs"
+
+[dependencies]
+trajcore.workspace = true
+nalgebra.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+clap.workspace = true
+
+[lints]
+workspace = true
