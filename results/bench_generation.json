@@ -1,0 +1,310 @@
+{
+  "cpu": "AMD Ryzen 5 8645HS w/ Radeon 760M Graphics",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cxx": "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "cpp_build": "cc crate, -O3 -DNDEBUG -std=c++17, Eigen 3.4 (distro headers)",
+  "rust_build": "cargo bench profile (opt-level 3)",
+  "note": "Shared WSL2 machine with other jobs running; treat small differences as noise.",
+  "results": [
+    {
+      "group": "plan_with_durations",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 3,
+      "mean_us": 12.129566127480247,
+      "mean_ci_low_us": 11.770952090501638,
+      "mean_ci_high_us": 12.552846564327599,
+      "median_us": 11.801340713711797,
+      "std_dev_us": 1.1159844945744584
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 5,
+      "mean_us": 54.73118808479058,
+      "mean_ci_low_us": 53.72544132570414,
+      "mean_ci_high_us": 55.871105687567656,
+      "median_us": 53.78987575075075,
+      "std_dev_us": 3.0476376126656852
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 10,
+      "mean_us": 481.9842037603154,
+      "mean_ci_low_us": 466.3032574907154,
+      "mean_ci_high_us": 499.49044632133007,
+      "median_us": 458.764892550505,
+      "std_dev_us": 47.302194718245225
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 20,
+      "mean_us": 5623.353702384097,
+      "mean_ci_low_us": 5366.308208831692,
+      "mean_ci_high_us": 5861.815201596905,
+      "median_us": 5682.959533333334,
+      "std_dev_us": 704.9053892752615
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 40,
+      "mean_us": 42347.760299999994,
+      "mean_ci_low_us": 40982.963071875005,
+      "mean_ci_high_us": 43893.792752500005,
+      "median_us": 40942.71975,
+      "std_dev_us": 4140.549413119955
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 3,
+      "mean_us": 14.529602234628323,
+      "mean_ci_low_us": 14.27619404649752,
+      "mean_ci_high_us": 14.812095778805208,
+      "median_us": 14.342720481346053,
+      "std_dev_us": 0.7662740629766159
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 5,
+      "mean_us": 66.49452416602401,
+      "mean_ci_low_us": 65.74100525081116,
+      "mean_ci_high_us": 67.25415809471325,
+      "median_us": 66.32361131912442,
+      "std_dev_us": 2.1534489902813285
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 10,
+      "mean_us": 583.963235837194,
+      "mean_ci_low_us": 572.4164888109658,
+      "mean_ci_high_us": 596.2272692404504,
+      "median_us": 576.4267831521739,
+      "std_dev_us": 33.79871989693832
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 20,
+      "mean_us": 5439.797157540201,
+      "mean_ci_low_us": 5296.144719649452,
+      "mean_ci_high_us": 5621.057970236916,
+      "median_us": 5341.544268633541,
+      "std_dev_us": 462.7734643610397
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 40,
+      "mean_us": 58248.92294444444,
+      "mean_ci_low_us": 56411.64759055556,
+      "mean_ci_high_us": 60206.262097777784,
+      "median_us": 57658.7855,
+      "std_dev_us": 5390.017013097927
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 3,
+      "mean_us": 8.09828617843718,
+      "mean_ci_low_us": 7.987641317757268,
+      "mean_ci_high_us": 8.226058606992964,
+      "median_us": 8.016127385222383,
+      "std_dev_us": 0.34092498761716156
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 5,
+      "mean_us": 29.648903596695977,
+      "mean_ci_low_us": 29.14770647285751,
+      "mean_ci_high_us": 30.215121401179513,
+      "median_us": 29.441531999269007,
+      "std_dev_us": 1.5136433766376722
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 10,
+      "mean_us": 179.8005717712593,
+      "mean_ci_low_us": 175.60892156487375,
+      "mean_ci_high_us": 184.41405774295578,
+      "median_us": 175.317634929078,
+      "std_dev_us": 12.594424117562733
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 20,
+      "mean_us": 1400.9065846086105,
+      "mean_ci_low_us": 1376.7057638539052,
+      "mean_ci_high_us": 1425.4923181573022,
+      "median_us": 1392.5415401234566,
+      "std_dev_us": 69.38424187482023
+    },
+    {
+      "group": "plan_with_durations",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 40,
+      "mean_us": 18117.643023809527,
+      "mean_ci_low_us": 17777.860701785714,
+      "mean_ci_high_us": 18441.179606785714,
+      "median_us": 18139.032642857142,
+      "std_dev_us": 940.4204366071764
+    },
+    {
+      "group": "plan",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 3,
+      "mean_us": 258.3140015779027,
+      "mean_ci_low_us": 247.9283989691444,
+      "mean_ci_high_us": 272.5830596291738,
+      "median_us": 251.72353529040404,
+      "std_dev_us": 29.724085917208324
+    },
+    {
+      "group": "plan",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 5,
+      "mean_us": 660.0084953889025,
+      "mean_ci_low_us": 639.6197356802551,
+      "mean_ci_high_us": 684.6278752313707,
+      "median_us": 660.8443475225225,
+      "std_dev_us": 53.0155545317767
+    },
+    {
+      "group": "plan",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 10,
+      "mean_us": 2052.751887622252,
+      "mean_ci_low_us": 1976.0486508823606,
+      "mean_ci_high_us": 2160.532544075647,
+      "median_us": 2011.4410381944444,
+      "std_dev_us": 220.70541890846886
+    },
+    {
+      "group": "plan",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 20,
+      "mean_us": 9264.500508017054,
+      "mean_ci_low_us": 9139.85362183703,
+      "mean_ci_high_us": 9397.116768977445,
+      "median_us": 9209.433250980392,
+      "std_dev_us": 301.065515035114
+    },
+    {
+      "group": "plan",
+      "implementation": "cpp_eigen_fullpivlu",
+      "waypoints": 40,
+      "mean_us": 75926.340125,
+      "mean_ci_low_us": 74043.092418125,
+      "mean_ci_high_us": 78175.7735978125,
+      "median_us": 74396.484,
+      "std_dev_us": 4868.2832743727195
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 3,
+      "mean_us": 85.68167113553447,
+      "mean_ci_low_us": 83.19684739644734,
+      "mean_ci_high_us": 88.37577520192079,
+      "median_us": 84.09851215805472,
+      "std_dev_us": 6.087008004736284
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 5,
+      "mean_us": 273.2509861286526,
+      "mean_ci_low_us": 265.9854139315281,
+      "mean_ci_high_us": 282.06053192258986,
+      "median_us": 270.02512720883533,
+      "std_dev_us": 18.873595099933535
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 10,
+      "mean_us": 1376.535797768474,
+      "mean_ci_low_us": 1364.242166542198,
+      "mean_ci_high_us": 1388.0806499077469,
+      "median_us": 1378.4387661064425,
+      "std_dev_us": 27.905836218372052
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 20,
+      "mean_us": 9963.86328367683,
+      "mean_ci_low_us": 9686.569208894754,
+      "mean_ci_high_us": 10250.97463805895,
+      "median_us": 9959.118347222224,
+      "std_dev_us": 662.3505202104101
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_fullpivlu",
+      "waypoints": 40,
+      "mean_us": 88935.03015,
+      "mean_ci_low_us": 86494.53362749999,
+      "mean_ci_high_us": 91747.12940874998,
+      "median_us": 87560.18033333334,
+      "std_dev_us": 6189.352294925365
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 3,
+      "mean_us": 76.60812336080795,
+      "mean_ci_low_us": 73.86755873346988,
+      "mean_ci_high_us": 79.49538434284909,
+      "median_us": 74.19613986280488,
+      "std_dev_us": 6.613057023813792
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 5,
+      "mean_us": 186.43064170595335,
+      "mean_ci_low_us": 181.80921992690867,
+      "mean_ci_high_us": 192.12628776911433,
+      "median_us": 184.6667632840028,
+      "std_dev_us": 12.172756976353652
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 10,
+      "mean_us": 627.315174026302,
+      "mean_ci_low_us": 618.7114364916918,
+      "mean_ci_high_us": 637.5378102462616,
+      "median_us": 625.5569375,
+      "std_dev_us": 21.951861286039954
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 20,
+      "mean_us": 3123.926932238933,
+      "mean_ci_low_us": 3051.815626432271,
+      "mean_ci_high_us": 3211.3236691823518,
+      "median_us": 3066.550799479167,
+      "std_dev_us": 189.12739563135224
+    },
+    {
+      "group": "plan",
+      "implementation": "rust_nalgebra_partialpivlu",
+      "waypoints": 40,
+      "mean_us": 28764.264334429106,
+      "mean_ci_low_us": 28221.37682938288,
+      "mean_ci_high_us": 29340.501419256812,
+      "median_us": 28581.8438125,
+      "std_dev_us": 1308.238794761087
+    }
+  ]
+}
