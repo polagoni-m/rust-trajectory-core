@@ -219,7 +219,7 @@ is at most 1.1e-10.
 Property tests first failed with `SingularSystem` on valid minimum-crackle (r = 5)
 inputs. The C++ reference rejects exactly the same inputs. Eigen's
 `FullPivLU::isInvertible()` treats a pivot below `eps·n·max|pivot|` as zero, and
-because the cost blocks scale as `T^(1-2r)` (Hessian entries near 1e8 for r = 5
+because the cost blocks scale as `T^(1-2r)` (Hessian entries up to 2.5e7 for r = 5
 against O(1) constraint rows), that test misfires. The port therefore accepts a
 solution when its KKT **residual** is below 1e-9 (relative), and keeps the C++
 behaviour as `SingularityCheck::Pivots`. The parity test asserts that this mode
