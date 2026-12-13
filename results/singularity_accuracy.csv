@@ -1,0 +1,9 @@
+# Rust default solution vs 60-digit solve of the same KKT system, for problems
+# the C++ rank test rejects (first 12 per row of results/singularity_sweep.csv).
+# err_dK: max |Rust - exact| of the K-th derivative over 21 samples per segment.
+r,max_duration_ratio,cases,err_d0_m,err_d1,err_d2,err_d3,err_d4,max_constraint_violation,max_abs_cost_gap_rel,max_cond_kkt
+4,50,12,2.3e-05,2.1e-06,2.7e-07,4.3e-08,,6.5e-09,5.7e-14,1.4e+16
+5,1.5,12,6.3e-12,2.3e-11,1.1e-10,6.8e-10,5.4e-09,3.4e-10,9.0e-12,2.1e+15
+5,4,12,1.0e-11,2.2e-11,1.4e-10,8.8e-10,7.2e-09,5.2e-10,9.0e-12,2.1e+15
+5,12,12,7.7e-08,2.3e-08,1.4e-08,8.2e-09,6.6e-09,9.1e-08,9.0e-12,4.2e+15
+5,50,12,6.3e-01,5.1e-02,8.8e-03,1.6e-03,4.0e-04,4.1e-08,1.5e-12,2.0e+21

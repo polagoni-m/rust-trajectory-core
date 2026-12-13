@@ -93,6 +93,38 @@ fn compare(
     }
 }
 
+/// The C++ rank test rejects every single-segment minimum-crackle problem,
+/// although one segment with 2r boundary conditions has a unique closed-form
+/// solution. The pivot-checked port rejects the same problems; the default
+/// port returns the closed-form nonic.
+#[test]
+fn cpp_rejects_single_segment_min_crackle_that_rust_solves() {
+    let w = [Vector3::new(0.3, 4.1, 0.2), Vector3::new(2.9, 1.0, 0.7)];
+    let planner = Planner::new().order(5);
+    for t in [0.1, 1.0, 1.5, 4.0, 30.0] {
+        assert!(
+            CppTrajectory::plan_with_durations(&w, &[t], 5).is_err(),
+            "C++ accepted T = {t}"
+        );
+        assert!(
+            planner
+                .singularity_check(SingularityCheck::Pivots)
+                .plan_with_durations(&w, &[t])
+                .is_err()
+        );
+        let traj = planner.plan_with_durations(&w, &[t]).unwrap();
+        for i in 0..=50 {
+            let tau = f64::from(i) / 50.0;
+            let s = tau.powi(5)
+                * (126.0 + tau * (-420.0 + tau * (540.0 + tau * (-315.0 + tau * 70.0))));
+            let exact = w[0] + (w[1] - w[0]) * s;
+            assert!((traj.position(tau * t) - exact).norm() < 1e-9, "T = {t}");
+        }
+        // Order 4 (minimum snap) on the same input is accepted by both.
+        assert!(CppTrajectory::plan_with_durations(&w, &[t], 4).is_ok());
+    }
+}
+
 #[test]
 fn rust_and_cpp_agree_on_random_waypoint_sets() {
     let mut rng = Lcg(0x5eed_2026);

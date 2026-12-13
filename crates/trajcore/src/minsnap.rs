@@ -112,16 +112,20 @@ pub enum KktSolver {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SingularityCheck {
     /// Accept the solution if it satisfies the KKT system to a relative
-    /// residual of `1e-9`. Default. Rejects only systems whose solution is
-    /// not trustworthy.
+    /// residual of `1e-9`. Default. A small residual guarantees that the
+    /// constraints hold and the cost is optimal to rounding; it does not
+    /// bound the distance to the exact minimiser when the problem itself is
+    /// ill-conditioned (minimum crackle with segment durations spanning 50:1
+    /// was off by up to 0.63 m in `results/singularity_accuracy.csv`).
     #[default]
     Residual,
     /// Eigen-style rank test on the LU pivots: a pivot below
     /// `eps * n * max|pivot|` counts as zero. This is what the C++ reference
-    /// does (`FullPivLU::isInvertible`). Because the cost blocks scale like
-    /// `T^(1-2r)` it rejects well-posed problems: in the sweep recorded in
-    /// `results/singularity_sweep.csv`, roughly 15 % of random minimum-crackle
-    /// (`r = 5`) problems with similar segment durations.
+    /// does (`FullPivLU::isInvertible`). The test is not scale-invariant and
+    /// rejects well-posed problems: every single-segment minimum-crackle
+    /// (`r = 5`) problem, whose cost block (entries up to 2.5e7) dwarfs the
+    /// O(1) constraint rows, and, once durations span a wide range, most
+    /// multi-segment ones (`results/singularity_sweep.csv`).
     Pivots,
 }
 
@@ -775,6 +779,39 @@ mod tests {
         for (k, e) in expected.iter().enumerate() {
             assert!((c[k].x - e).abs() < 1e-8, "k={k}: {} vs {e}", c[k].x);
             assert!(c[k].y.abs() < 1e-12 && c[k].z.abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn single_segment_min_crackle_is_solved_although_the_pivot_test_rejects_it() {
+        // One segment has 2r = 10 boundary conditions for 10 coefficients, so the
+        // problem has a unique solution: the rest-to-rest nonic
+        // x(tau) = 126 tau^5 - 420 tau^6 + 540 tau^7 - 315 tau^8 + 70 tau^9.
+        // The Eigen-style pivot test (C++ behaviour) rejects it for every
+        // duration, because the cost block (entries up to 2.5e7) dwarfs the O(1)
+        // constraint rows; the default residual check accepts the exact answer.
+        let wps = [Vector3::new(0.3, 4.1, 0.2), Vector3::new(2.9, 1.0, 0.7)];
+        let planner = Planner::new().order(MAX_ORDER);
+        for t in [0.1, 1.0, 1.5, 4.0, 30.0] {
+            assert_eq!(
+                planner
+                    .singularity_check(SingularityCheck::Pivots)
+                    .plan_with_durations(&wps, &[t]),
+                Err(Error::SingularSystem),
+                "T = {t}"
+            );
+            let traj = planner.plan_with_durations(&wps, &[t]).unwrap();
+            let c = traj.segment_coefficients(0).unwrap();
+            let expected = [0.0, 0.0, 0.0, 0.0, 0.0, 126.0, -420.0, 540.0, -315.0, 70.0];
+            let delta = wps[1] - wps[0];
+            assert!((c[0] - wps[0]).norm() < 1e-12, "T = {t}");
+            for (k, e) in expected.iter().enumerate().skip(1) {
+                assert!(
+                    (c[k] - delta * *e).norm() < 1e-8,
+                    "T = {t}, k = {k}: {:?}",
+                    c[k]
+                );
+            }
         }
     }
 
