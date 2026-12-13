@@ -1,0 +1,8 @@
+# trajcore CLI demo (2026-12-13)
+$ trajcore plan -i testdata/waypoints/square.yaml -o /tmp/square.csv
+segments=4 duration=36.6704s max_speed=1.9000 max_accel=0.4876
+rows written: 3669
+$ trajcore track -i testdata/waypoints/slalom.json -o results/track_slalom.csv
+steps=1420 max_cte=0.1305 rms_cte=0.0330
+$ trajcore profile --distance 5 --max-velocity 1 --max-acceleration 2 --max-jerk 4 -o /tmp/s.csv
+duration=6.0000s peak_velocity=1.0000
