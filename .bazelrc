@@ -1,0 +1,29 @@
+# Shared Bazel settings. Put machine-specific options in user.bazelrc.
+
+common --enable_bzlmod
+build --cxxopt=-std=c++17 --host_cxxopt=-std=c++17
+build --incompatible_strict_action_env
+test --test_output=errors
+test --test_summary=terse
+
+# Optimised builds for benchmarks.
+build:opt --compilation_mode=opt
+
+# Cross-compile for 64-bit ARM Linux (e.g. Jetson, Raspberry Pi 4/5, Graviton).
+build:aarch64 --platforms=//platforms:linux_aarch64
+
+# Build for aarch64 and run the test binaries under user-mode QEMU.
+# Needs: apt install qemu-user-static gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+test:qemu_aarch64 --config=aarch64
+# Emulation is ~10-20x slower than native; optimise to keep tests fast.
+test:qemu_aarch64 --compilation_mode=opt
+test:qemu_aarch64 --extra_toolchains=//toolchains/qemu:aarch64_tests_on_x86_64_host
+test:qemu_aarch64 --run_under="/usr/bin/qemu-aarch64-static -L /usr/aarch64-linux-gnu"
+
+# CI: local disk cache that the workflow persists between runs.
+common:ci --disk_cache=~/.cache/bazel-disk
+common:ci --repository_cache=~/.cache/bazel-repo
+build:ci --show_progress_rate_limit=10
+build:ci --curses=no --color=no
+
+try-import %workspace%/user.bazelrc

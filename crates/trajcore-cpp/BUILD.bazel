@@ -1,0 +1,51 @@
+# Rust <-> C++ parity tests and benchmarks. Under Bazel the C++ side comes from
+# the //cpp_reference:minsnap_c_api cc_library; build.rs is only for Cargo.
+
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "trajcore_cpp",
+    srcs = ["src/lib.rs"],
+    link_deps = ["//cpp_reference:minsnap_c_api"],
+    version = "0.1.0",
+    deps = all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    crate = ":trajcore_cpp",
+)
+
+rust_test(
+    name = "live_parity_test",
+    size = "large",
+    srcs = ["tests/live_parity.rs"],
+    deps = [
+        ":trajcore_cpp",
+        "//crates/trajcore",
+    ] + all_crate_deps(normal = True),
+)
+
+# `bazel run -c opt //crates/trajcore-cpp:generation_bench -- --bench`
+rust_binary(
+    name = "generation_bench",
+    srcs = ["benches/generation.rs"],
+    deps = [
+        ":trajcore_cpp",
+        "//crates/trajcore",
+    ] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)
+
+rust_binary(
+    name = "singularity_sweep",
+    srcs = ["examples/singularity_sweep.rs"],
+    deps = [
+        ":trajcore_cpp",
+        "//crates/trajcore",
+    ] + all_crate_deps(normal = True),
+)

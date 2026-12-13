@@ -1,0 +1,70 @@
+# C++17 reference planner extracted from px4-offboard-autonomy, built with
+# rules_cc against Eigen from the Bazel Central Registry.
+
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "trajectory",
+    srcs = ["src/trajectory.cpp"],
+    hdrs = ["include/px4_offboard_control/trajectory.hpp"],
+    strip_include_prefix = "include",
+    deps = ["@eigen"],
+)
+
+cc_library(
+    name = "minsnap_c_api",
+    srcs = ["src/minsnap_c_api.cpp"],
+    hdrs = ["include/minsnap_c_api.h"],
+    strip_include_prefix = "include",
+    deps = [":trajectory"],
+)
+
+cc_binary(
+    name = "golden_tool",
+    srcs = ["tools/golden_tool.cpp"],
+    deps = [":trajectory"],
+)
+
+# The original GoogleTest suite from px4-offboard-autonomy, unchanged.
+cc_test(
+    name = "trajectory_test",
+    size = "small",
+    srcs = ["test/test_trajectory.cpp"],
+    deps = [
+        ":trajectory",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The committed golden CSVs must still match what the C++ code produces.
+GOLDEN_CASES = [
+    "helix_10",
+    "min_accel_fixed",
+    "min_crackle_fixed",
+    "random_20",
+    "single_segment",
+    "square_min_jerk",
+    "square_min_snap",
+    "zigzag_fixed",
+]
+
+[
+    cc_test(
+        name = "golden_%s_test" % case,
+        size = "small",
+        srcs = ["tools/golden_tool.cpp"],
+        args = [
+            "check",
+            "$(rootpath //testdata:golden/%s.case)" % case,
+            "$(rootpath //testdata:golden/%s.csv)" % case,
+        ],
+        data = [
+            "//testdata:golden/%s.case" % case,
+            "//testdata:golden/%s.csv" % case,
+        ],
+        deps = [":trajectory"],
+    )
+    for case in GOLDEN_CASES
+]

@@ -1,0 +1,49 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_doc_test", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "trajcore",
+    srcs = glob(["src/**/*.rs"]),
+    crate_root = "src/lib.rs",
+    version = "0.1.0",
+    deps = all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    crate = ":trajcore",
+    deps = all_crate_deps(normal_dev = True),
+)
+
+rust_test(
+    name = "properties_test",
+    size = "medium",
+    srcs = ["tests/properties.rs"],
+    deps = [":trajcore"] + all_crate_deps(
+        normal = True,
+        normal_dev = True,
+    ),
+)
+
+rust_test(
+    name = "golden_test",
+    size = "small",
+    srcs = ["tests/golden.rs"],
+    data = ["//testdata:golden"],
+    deps = [":trajcore"] + all_crate_deps(normal = True),
+)
+
+# Doc tests compile and run rustdoc examples on the host, so they are skipped
+# when cross-compiling (stable rustdoc cannot cross-build them).
+rust_doc_test(
+    name = "doc_test",
+    crate = ":trajcore",
+    target_compatible_with = select({
+        "@platforms//cpu:aarch64": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    deps = all_crate_deps(normal = True),
+)

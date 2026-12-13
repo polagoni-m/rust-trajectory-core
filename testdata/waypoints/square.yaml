@@ -1,0 +1,12 @@
+# Square mission from px4-offboard-autonomy (metres, ENU).
+waypoints:
+  - [0.0, 0.0, 3.0]
+  - [8.0, 0.0, 3.0]
+  - [8.0, 8.0, 4.0]
+  - [0.0, 8.0, 4.0]
+  - [0.0, 0.0, 3.0]
+limits:
+  max_velocity: 2.0
+  max_acceleration: 2.0
+  limit_utilisation: 0.95
+order: 4

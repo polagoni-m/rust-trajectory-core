@@ -1,0 +1,30 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "trajcore_cli",
+    srcs = glob(
+        ["src/**/*.rs"],
+        exclude = ["src/main.rs"],
+    ),
+    crate_root = "src/lib.rs",
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    version = "0.1.0",
+    deps = ["//crates/trajcore"] + all_crate_deps(normal = True),
+)
+
+rust_binary(
+    name = "trajcore",
+    srcs = ["src/main.rs"],
+    version = "0.1.0",
+    deps = [":trajcore_cli"] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    crate = ":trajcore_cli",
+    deps = all_crate_deps(normal_dev = True),
+)

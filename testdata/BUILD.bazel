@@ -1,0 +1,15 @@
+# Shared waypoint sets (*.case) and the C++ reference output (*.csv).
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files(glob(["golden/*"]))
+
+filegroup(
+    name = "golden",
+    srcs = glob(["golden/*"]),
+)
+
+filegroup(
+    name = "waypoints",
+    srcs = glob(["waypoints/*"]),
+)
