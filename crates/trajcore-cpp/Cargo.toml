@@ -1,0 +1,35 @@
+[package]
+name = "trajcore-cpp"
+description = "Safe wrapper around the C++ reference planner, for parity tests and benchmarks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+build = "build.rs"
+links = "minsnap_cpp"
+
+[dependencies]
+nalgebra.workspace = true
+
+[dev-dependencies]
+trajcore.workspace = true
+criterion.workspace = true
+
+[build-dependencies]
+cc.workspace = true
+
+[[bench]]
+name = "generation"
+harness = false
+
+# This crate is the one place that needs `unsafe` (the FFI boundary), so it
+# does not inherit the workspace `unsafe_code = "forbid"`.
+[lints.rust]
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+cast_precision_loss = "allow"
