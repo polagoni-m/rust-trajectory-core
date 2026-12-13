@@ -150,7 +150,10 @@ mod tests {
     #[test]
     fn format_from_extension() {
         assert_eq!(Format::from_path(Path::new("a.YML")).unwrap(), Format::Yaml);
-        assert_eq!(Format::from_path(Path::new("a.json")).unwrap(), Format::Json);
+        assert_eq!(
+            Format::from_path(Path::new("a.json")).unwrap(),
+            Format::Json
+        );
         assert!(Format::from_path(Path::new("a.txt")).is_err());
     }
 }

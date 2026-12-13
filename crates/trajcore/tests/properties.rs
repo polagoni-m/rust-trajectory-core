@@ -1,6 +1,9 @@
 //! Property tests: invariants that must hold for *any* valid input, checked
 //! on randomly generated waypoint sets, durations, limits and orders.
 
+// Short names (v, a, j, r, d, w, t) follow the maths notation of the module docs.
+#![allow(clippy::many_single_char_names)]
+
 use nalgebra::Vector3;
 use proptest::prelude::*;
 use trajcore::minsnap::{MAX_ORDER, MIN_ORDER, PEAK_SAMPLES_PER_SEGMENT};
@@ -75,13 +78,14 @@ proptest! {
         r in MIN_ORDER..=MAX_ORDER,
     ) {
         let traj = planned(&w, &d, r);
-        for (i, t) in traj.segment_start_times().iter().enumerate() {
-            prop_assert!(close(&traj.position(*t), &w[i], 1e-8), "waypoint {i}");
+        for (i, (t, wp)) in traj.segment_start_times().iter().zip(&w).enumerate() {
+            prop_assert!(close(&traj.position(*t), wp, 1e-8), "waypoint {i}");
         }
-        for i in 1..traj.num_segments() {
+        // Interior waypoints, evaluated from both adjacent segments.
+        for (i, wp) in w.iter().enumerate().skip(1).take(traj.num_segments() - 1) {
             let left = traj.segment_derivative(i - 1, 1.0, 0).unwrap();
             let right = traj.segment_derivative(i, 0.0, 0).unwrap();
-            prop_assert!(close(&left, &w[i], 1e-8) && close(&right, &w[i], 1e-8));
+            prop_assert!(close(&left, wp, 1e-8) && close(&right, wp, 1e-8));
         }
     }
 
@@ -233,5 +237,8 @@ fn minimum_snap_beats_stop_and_go() {
         .zip(d)
         .map(|(pair, t)| snap_cost(&planned(pair, &[t], 4)))
         .sum();
-    assert!(joint < stop_and_go, "joint {joint} vs stop-and-go {stop_and_go}");
+    assert!(
+        joint < stop_and_go,
+        "joint {joint} vs stop-and-go {stop_and_go}"
+    );
 }

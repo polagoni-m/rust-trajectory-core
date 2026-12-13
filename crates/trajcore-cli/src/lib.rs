@@ -10,9 +10,7 @@ use std::path::{Path, PathBuf};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use thiserror::Error;
 use trajcore::profile::{JerkLimitedProfile, Profile1D, TrapezoidalProfile};
-use trajcore::tracking::{
-    PurePursuit, PurePursuitConfig, UnicycleState, reference_path, simulate,
-};
+use trajcore::tracking::{PurePursuit, PurePursuitConfig, UnicycleState, reference_path, simulate};
 use trajcore::{KktSolver, Limits, Planner, PolynomialTrajectory};
 
 use crate::input::{Format, WaypointFile};
@@ -51,7 +49,7 @@ pub enum CliError {
 
 /// Minimum-snap trajectories, motion profiles and pure-pursuit tracking.
 #[derive(Debug, Parser)]
-#[command(name = "trajcore", version, about)]
+#[command(name = "trajcore", version)]
 pub struct Cli {
     /// Command to run.
     #[command(subcommand)]
@@ -176,7 +174,11 @@ pub fn plan_from_options(opts: &PlanOptions) -> Result<PolynomialTrajectory, Cli
         SolverArg::Partial => KktSolver::PartialPivLu,
     };
     let planner = Planner::new()
-        .order(opts.order.or(file.order).unwrap_or(trajcore::minsnap::MIN_SNAP))
+        .order(
+            opts.order
+                .or(file.order)
+                .unwrap_or(trajcore::minsnap::MIN_SNAP),
+        )
         .solver(solver);
     if let Some(durations) = &file.durations {
         return Ok(planner.plan_with_durations(&waypoints, durations)?);
@@ -198,7 +200,9 @@ fn check_dt(dt: f64) -> Result<(), CliError> {
     if dt > 0.0 && dt.is_finite() {
         Ok(())
     } else {
-        Err(CliError::InvalidArgument("--dt must be positive and finite"))
+        Err(CliError::InvalidArgument(
+            "--dt must be positive and finite",
+        ))
     }
 }
 
@@ -362,7 +366,11 @@ pub fn run(cli: &Cli, stdout: &mut dyn Write, log: &mut dyn Write) -> Result<(),
                 .sum::<f64>()
                 / n)
                 .sqrt();
-            writeln!(log, "steps={} max_cte={max:.4} rms_cte={rms:.4}", log_rows.len())?;
+            writeln!(
+                log,
+                "steps={} max_cte={max:.4} rms_cte={rms:.4}",
+                log_rows.len()
+            )?;
         }
     }
     Ok(())
@@ -395,7 +403,15 @@ mod tests {
             "waypoints:\n  - [0, 0, 1]\n  - [2, 0, 1]\n  - [2, 2, 1]\ndurations: [2.0, 2.0]\n",
         )
         .unwrap();
-        let (out, log) = run_args(&["trajcore", "plan", "-i", input.to_str().unwrap(), "--dt", "0.5"]).unwrap();
+        let (out, log) = run_args(&[
+            "trajcore",
+            "plan",
+            "-i",
+            input.to_str().unwrap(),
+            "--dt",
+            "0.5",
+        ])
+        .unwrap();
         let lines: Vec<&str> = out.lines().collect();
         assert_eq!(lines[0], "t,px,py,pz,vx,vy,vz,ax,ay,az,jx,jy,jz,sx,sy,sz");
         assert_eq!(lines.len(), 1 + 9);
@@ -439,8 +455,18 @@ mod tests {
     #[test]
     fn profile_and_track_commands_run() {
         let (out, log) = run_args(&[
-            "trajcore", "profile", "--distance", "2", "--max-velocity", "1",
-            "--max-acceleration", "1", "--max-jerk", "2", "--dt", "0.1",
+            "trajcore",
+            "profile",
+            "--distance",
+            "2",
+            "--max-velocity",
+            "1",
+            "--max-acceleration",
+            "1",
+            "--max-jerk",
+            "2",
+            "--dt",
+            "0.1",
         ])
         .unwrap();
         let last = out.lines().last().unwrap();
@@ -462,12 +488,27 @@ mod tests {
         assert!(matches!(err, CliError::Io { .. }));
         let err = run_args(&["trajcore", "plan", "-i", "x.txt"]).unwrap_err();
         assert!(matches!(err, CliError::UnknownFormat(_)));
-        let err = run_args(&["trajcore", "profile", "--distance", "1", "--max-velocity", "1", "--max-acceleration", "1", "--dt", "0"]).unwrap_err();
+        let err = run_args(&[
+            "trajcore",
+            "profile",
+            "--distance",
+            "1",
+            "--max-velocity",
+            "1",
+            "--max-acceleration",
+            "1",
+            "--dt",
+            "0",
+        ])
+        .unwrap_err();
         assert!(matches!(err, CliError::InvalidArgument(_)));
         let bad = scratch("one.json");
         std::fs::write(&bad, r#"{"waypoints": [[0,0,0]]}"#).unwrap();
         let err = run_args(&["trajcore", "plan", "-i", bad.to_str().unwrap()]).unwrap_err();
-        assert!(matches!(err, CliError::Trajectory(trajcore::Error::TooFewWaypoints(1))));
+        assert!(matches!(
+            err,
+            CliError::Trajectory(trajcore::Error::TooFewWaypoints(1))
+        ));
         std::fs::remove_file(bad).ok();
     }
 }

@@ -77,7 +77,10 @@ pub fn segment_lengths(waypoints: &[Vector3<f64>]) -> Result<Vec<f64>> {
     if waypoints.len() < 2 {
         return Err(Error::TooFewWaypoints(waypoints.len()));
     }
-    if let Some(i) = waypoints.iter().position(|w| !w.iter().all(|x| x.is_finite())) {
+    if let Some(i) = waypoints
+        .iter()
+        .position(|w| !w.iter().all(|x| x.is_finite()))
+    {
         return Err(Error::NonFiniteWaypoint(i));
     }
     waypoints
@@ -158,7 +161,9 @@ mod tests {
 
     #[test]
     fn constant_speed_divides_lengths() {
-        let t = ConstantSpeedAllocator { speed: 2.0 }.allocate(&wps()).unwrap();
+        let t = ConstantSpeedAllocator { speed: 2.0 }
+            .allocate(&wps())
+            .unwrap();
         assert_eq!(t.len(), 2);
         assert!((t[0] - 2.5).abs() < 1e-12);
         assert!((t[1] - 0.25).abs() < 1e-12);

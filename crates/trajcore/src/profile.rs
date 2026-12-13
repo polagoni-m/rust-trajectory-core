@@ -146,7 +146,10 @@ impl TrapezoidalProfile {
     pub fn new(distance: f64, max_velocity: f64, max_acceleration: f64) -> Result<Self> {
         check_distance(distance)?;
         check_limit(max_velocity, "max_velocity must be positive and finite")?;
-        check_limit(max_acceleration, "max_acceleration must be positive and finite")?;
+        check_limit(
+            max_acceleration,
+            "max_acceleration must be positive and finite",
+        )?;
         let (v, a) = (max_velocity, max_acceleration);
         // Peak velocity: v_max if the ramps fit, otherwise sqrt(d * a) (triangle).
         let v_peak = if distance >= v * v / a {
@@ -227,7 +230,10 @@ impl JerkLimitedProfile {
     ) -> Result<Self> {
         check_distance(distance)?;
         check_limit(max_velocity, "max_velocity must be positive and finite")?;
-        check_limit(max_acceleration, "max_acceleration must be positive and finite")?;
+        check_limit(
+            max_acceleration,
+            "max_acceleration must be positive and finite",
+        )?;
         check_limit(max_jerk, "max_jerk must be positive and finite")?;
         let (a, j) = (max_acceleration, max_jerk);
 

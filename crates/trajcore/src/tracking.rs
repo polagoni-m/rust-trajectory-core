@@ -192,20 +192,25 @@ impl<'p> PurePursuit<'p> {
 
     /// Reference point at time `t` (linear interpolation, clamped).
     fn reference_at(&self, t: f64) -> PathPoint {
-        let i = self.path.partition_point(|p| p.t < t);
-        if i == 0 {
+        let idx = self.path.partition_point(|p| p.t < t);
+        if idx == 0 {
             return self.path[0];
         }
-        let Some(&b) = self.path.get(i) else {
+        let Some(&next) = self.path.get(idx) else {
             return self.path[self.path.len() - 1];
         };
-        let a = self.path[i - 1];
-        let s = if b.t > a.t { (t - a.t) / (b.t - a.t) } else { 0.0 };
+        let prev = self.path[idx - 1];
+        let frac = if next.t > prev.t {
+            (t - prev.t) / (next.t - prev.t)
+        } else {
+            0.0
+        };
+        let lerp = |from: f64, to: f64| from + frac * (to - from);
         PathPoint {
             t,
-            x: a.x + s * (b.x - a.x),
-            y: a.y + s * (b.y - a.y),
-            speed: a.speed + s * (b.speed - a.speed),
+            x: lerp(prev.x, next.x),
+            y: lerp(prev.y, next.y),
+            speed: lerp(prev.speed, next.speed),
         }
     }
 }
@@ -327,7 +332,13 @@ mod tests {
         for a in [-7.0, -PI, -1.0, 0.0, 1.0, PI, 7.0, 100.0] {
             let w = wrap_angle(a);
             assert!(w > -PI - 1e-12 && w <= PI + 1e-12);
-            assert!(((w - a) / (2.0 * PI)).round().mul_add(-2.0 * PI, w - a).abs() < 1e-9);
+            assert!(
+                ((w - a) / (2.0 * PI))
+                    .round()
+                    .mul_add(-2.0 * PI, w - a)
+                    .abs()
+                    < 1e-9
+            );
         }
     }
 
@@ -353,12 +364,15 @@ mod tests {
         let traj = plan(&wps, &limits).unwrap();
         let path = reference_path(&traj, 0.02).unwrap();
         let mut pp = PurePursuit::new(&path, PurePursuitConfig::default()).unwrap();
-        let log = simulate(&mut pp, &path, UnicycleState::default(), 0.02, traj.duration() + 2.0)
-            .unwrap();
-        let max_cte = log
-            .iter()
-            .map(|s| s.cross_track_error)
-            .fold(0.0, f64::max);
+        let log = simulate(
+            &mut pp,
+            &path,
+            UnicycleState::default(),
+            0.02,
+            traj.duration() + 2.0,
+        )
+        .unwrap();
+        let max_cte = log.iter().map(|s| s.cross_track_error).fold(0.0, f64::max);
         let end = log.last().unwrap().state;
         assert!(max_cte < 0.15, "max cross-track error {max_cte}");
         assert!((end.x - 2.0).hypot(end.y - 4.0) < 0.2, "end {end:?}");

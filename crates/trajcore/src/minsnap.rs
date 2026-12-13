@@ -229,7 +229,10 @@ impl Planner {
                 got: durations.len(),
             });
         }
-        if let Some(i) = waypoints.iter().position(|w| !w.iter().all(|x| x.is_finite())) {
+        if let Some(i) = waypoints
+            .iter()
+            .position(|w| !w.iter().all(|x| x.is_finite()))
+        {
             return Err(Error::NonFiniteWaypoint(i));
         }
         if let Some((index, &value)) = durations
@@ -274,7 +277,11 @@ impl Planner {
     /// # Errors
     /// Invalid limits, coincident or non-finite waypoints, and every error of
     /// [`Planner::plan_with_durations`].
-    pub fn plan(&self, waypoints: &[Vector3<f64>], limits: &Limits) -> Result<PolynomialTrajectory> {
+    pub fn plan(
+        &self,
+        waypoints: &[Vector3<f64>],
+        limits: &Limits,
+    ) -> Result<PolynomialTrajectory> {
         if waypoints.len() < 2 {
             return Err(Error::TooFewWaypoints(waypoints.len()));
         }
@@ -377,12 +384,13 @@ fn solve_kkt(
     // Constraint rows A go into the bottom-left block; A^T is mirrored at the end.
     let mut basis = vec![0.0; nc];
     let mut row = nx;
-    let mut put = |kkt: &mut DMatrix<f64>, row: usize, col0: usize, scale: f64, d: usize, tau: f64| {
-        basis_row(d, tau, &mut basis);
-        for (k, b) in basis.iter().enumerate() {
-            kkt[(row, col0 + k)] = scale * b;
-        }
-    };
+    let mut put =
+        |kkt: &mut DMatrix<f64>, row: usize, col0: usize, scale: f64, d: usize, tau: f64| {
+            basis_row(d, tau, &mut basis);
+            for (k, b) in basis.iter().enumerate() {
+                kkt[(row, col0 + k)] = scale * b;
+            }
+        };
     let set_rhs = |rhs: &mut DMatrix<f64>, row: usize, p: &Vector3<f64>| {
         for axis in 0..3 {
             rhs[(row, axis)] = p[axis];
@@ -557,7 +565,9 @@ impl PolynomialTrajectory {
     /// Segment start times, plus the total duration as the last entry.
     #[must_use]
     pub fn segment_start_times(&self) -> Vec<f64> {
-        std::iter::once(0.0).chain(self.ends.iter().copied()).collect()
+        std::iter::once(0.0)
+            .chain(self.ends.iter().copied())
+            .collect()
     }
 
     /// Coefficients of segment `i` in normalised time, lowest order first.
@@ -666,6 +676,7 @@ impl PolynomialTrajectory {
     ///
     /// # Panics
     /// If `dt` is not strictly positive and finite.
+    #[must_use]
     pub fn samples(&self, dt: f64) -> Samples<'_> {
         assert!(dt > 0.0 && dt.is_finite(), "dt must be positive and finite");
         let total = self.duration();
@@ -809,7 +820,10 @@ mod tests {
         let a = traj.max_acceleration(PEAK_SAMPLES_PER_SEGMENT) / (0.8 * 1.0);
         assert!(v <= 1.0 + 2e-3 && a <= 1.0 + 2e-3);
         // At least one of the two constraints is active.
-        assert!((v - 1.0).abs() < 2e-3 || (a - 1.0).abs() < 2e-3, "v={v} a={a}");
+        assert!(
+            (v - 1.0).abs() < 2e-3 || (a - 1.0).abs() < 2e-3,
+            "v={v} a={a}"
+        );
     }
 
     #[test]
@@ -847,7 +861,10 @@ mod tests {
         ));
         assert!(matches!(
             plan_with_durations(&wps, &[1.0; 3]),
-            Err(Error::DurationCountMismatch { expected: 4, got: 3 })
+            Err(Error::DurationCountMismatch {
+                expected: 4,
+                got: 3
+            })
         ));
         assert!(matches!(
             plan_with_durations(&wps, &[1.0, 0.0, 1.0, 1.0]),
@@ -866,7 +883,10 @@ mod tests {
         dup[2] = dup[1];
         assert!(matches!(
             plan(&dup, &Limits::default()),
-            Err(Error::CoincidentWaypoints { first: 1, second: 2 })
+            Err(Error::CoincidentWaypoints {
+                first: 1,
+                second: 2
+            })
         ));
     }
 
