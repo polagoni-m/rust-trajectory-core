@@ -1,10 +1,10 @@
 # cargo test --workspace (rustc 1.100.1 (20ddd0171 2026-11-25))
      Running unittests src/lib.rs (target/debug/build/trajcore/c631347e4ffc4261/out/trajcore-c631347e4ffc4261)
-test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
      Running tests/golden.rs (target/debug/build/trajcore/770177f24943e025/out/golden-770177f24943e025)
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
      Running tests/properties.rs (target/debug/build/trajcore/a20ed1c1c599cf93/out/properties-a20ed1c1c599cf93)
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.91s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.76s
      Running unittests src/lib.rs (target/debug/build/trajcore-cli/79d33e49e6bc75af/out/trajcore_cli-79d33e49e6bc75af)
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
      Running unittests src/main.rs (target/debug/build/trajcore-cli/59146c35083d578b/out/trajcore-59146c35083d578b)
@@ -12,7 +12,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (target/debug/build/trajcore-cpp/05db41d3843f5687/out/trajcore_cpp-05db41d3843f5687)
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
      Running tests/live_parity.rs (target/debug/build/trajcore-cpp/ace42c3c7fde3651/out/live_parity-ace42c3c7fde3651)
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.94s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.47s
    Doc-tests trajcore
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
    Doc-tests trajcore_cli

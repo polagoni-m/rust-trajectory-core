@@ -1,5 +1,5 @@
-   Compiling trajcore-cpp v0.1.0 (/home/mayank/ws/rust-trajectory-core/crates/trajcore-cpp)
-   Compiling trajcore v0.1.0 (/home/mayank/ws/rust-trajectory-core/crates/trajcore)
+   Compiling trajcore-cpp v0.1.0 (crates/trajcore-cpp)
+   Compiling trajcore v0.1.0 (crates/trajcore)
     Finished `bench` profile [optimized] target(s) in 6.87s
      Running benches/generation.rs (target/release/build/trajcore-cpp/bf5900a17187cafa/out/generation-bf5900a17187cafa)
 Benchmarking plan_with_durations/cpp_eigen_fullpivlu/3

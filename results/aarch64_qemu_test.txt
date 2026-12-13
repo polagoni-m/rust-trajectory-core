@@ -1,5 +1,5 @@
 # aarch64 cross-build + QEMU user-mode test run
-date: 2026-12-13T22:40:09Z
+date: 2026-12-13T23:17:00Z
 host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
 bazel: bazel 9.3.3
 qemu: qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
@@ -7,22 +7,23 @@ cross gcc: aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
 
 ## bazel test --config=qemu_aarch64 //... (results not cached)
 Computing main repo mapping: 
+WARNING: Build options --compilation_mode, --extra_toolchains, and --platforms have changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
 
-INFO: Analyzed 30 targets (0 packages loaded, 0 targets configured).
+INFO: Analyzed 30 targets (0 packages loaded, 1542 targets configured).
 INFO: Found 14 targets and 16 test targets...
-INFO: Elapsed time: 14.892s, Critical Path: 14.02s
-INFO: 16 processes: 1 internal, 29 linux-sandbox.
-INFO: Build completed successfully, 16 total actions
+INFO: Elapsed time: 24.308s, Critical Path: 22.53s
+INFO: 34 processes: 712 action cache hit, 9 internal, 39 linux-sandbox.
+INFO: Build completed successfully, 34 total actions
 //crates/trajcore:doc_test                                              SKIPPED
-//cpp_reference:golden_helix_10_test                                     PASSED in 0.6s
+//cpp_reference:golden_helix_10_test                                     PASSED in 0.7s
     PASSED  .cpp_reference/golden_helix_10_test (0.0s)
 //cpp_reference:golden_min_accel_fixed_test                              PASSED in 0.3s
     PASSED  .cpp_reference/golden_min_accel_fixed_test (0.0s)
 //cpp_reference:golden_min_crackle_fixed_test                            PASSED in 0.3s
     PASSED  .cpp_reference/golden_min_crackle_fixed_test (0.0s)
-//cpp_reference:golden_random_20_test                                    PASSED in 1.5s
+//cpp_reference:golden_random_20_test                                    PASSED in 1.2s
     PASSED  .cpp_reference/golden_random_20_test (0.0s)
-//cpp_reference:golden_single_segment_test                               PASSED in 0.3s
+//cpp_reference:golden_single_segment_test                               PASSED in 0.4s
     PASSED  .cpp_reference/golden_single_segment_test (0.0s)
 //cpp_reference:golden_square_min_jerk_test                              PASSED in 1.1s
     PASSED  .cpp_reference/golden_square_min_jerk_test (0.0s)
@@ -43,20 +44,20 @@ INFO: Build completed successfully, 16 total actions
     PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.ContinuousUpToOrderTwoRMinusTwoAtKnots/0 (0.0s)
     PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.ContinuousUpToOrderTwoRMinusTwoAtKnots/1 (0.0s)
     PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/0 (0.0s)
-    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/1 (0.1s)
+    PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/1 (0.0s)
     PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.SampleIsClampedOutsideDuration/0 (0.0s)
     PASSED  MinJerkAndMinSnap/TrajectoryOrderTest.SampleIsClampedOutsideDuration/1 (0.0s)
-//crates/trajcore:golden_test                                            PASSED in 0.8s
+//crates/trajcore:golden_test                                            PASSED in 1.3s
     PASSED  .crates/trajcore/golden_test (0.0s)
-//crates/trajcore:properties_test                                        PASSED in 2.1s
+//crates/trajcore:properties_test                                        PASSED in 2.9s
     PASSED  .crates/trajcore/properties_test (0.0s)
-//crates/trajcore:unit_test                                              PASSED in 0.6s
+//crates/trajcore:unit_test                                              PASSED in 1.1s
     PASSED  .crates/trajcore/unit_test (0.0s)
-//crates/trajcore-cli:unit_test                                          PASSED in 0.5s
+//crates/trajcore-cli:unit_test                                          PASSED in 0.4s
     PASSED  .crates/trajcore-cli/unit_test (0.0s)
-//crates/trajcore-cpp:live_parity_test                                   PASSED in 14.6s
+//crates/trajcore-cpp:live_parity_test                                   PASSED in 21.2s
     PASSED  .crates/trajcore-cpp/live_parity_test (0.0s)
-//crates/trajcore-cpp:unit_test                                          PASSED in 0.3s
+//crates/trajcore-cpp:unit_test                                          PASSED in 0.2s
     PASSED  .crates/trajcore-cpp/unit_test (0.0s)
 Test cases: finished with 29 passing, 0 skipped and 0 failing out of 29 test cases
 
@@ -72,12 +73,12 @@ crates/trajcore-cpp/live_parity_test: ELF 64-bit LSB pie executable, ARM aarch64
 cpp_reference/trajectory_test: ELF 64-bit LSB pie executable, ARM aarch64
 
 ## Rust test binaries run directly under QEMU (per-test counts)
-crates/trajcore/unit_test: test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
-crates/trajcore/properties_test: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
-crates/trajcore/golden_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
-crates/trajcore-cli/unit_test: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+crates/trajcore/unit_test: test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+crates/trajcore/properties_test: test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+crates/trajcore/golden_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+crates/trajcore-cli/unit_test: test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
 crates/trajcore-cpp/unit_test: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-crates/trajcore-cpp/live_parity_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.22s
+crates/trajcore-cpp/live_parity_test: test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.58s
 
 ## CLI under QEMU: trajcore plan -i testdata/waypoints/square.yaml --dt 1.0
 segments=4 duration=36.6704s max_speed=1.9000 max_accel=0.4876

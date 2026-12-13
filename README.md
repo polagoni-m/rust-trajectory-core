@@ -25,7 +25,8 @@ The motion core of a robot (trajectory generation, limits, tracking) runs on eve
 control cycle and is hard to debug when it misbehaves in the field. Writing it in
 Rust gives memory safety and data-race freedom from the compiler rather than from
 code review. The core crates forbid `unsafe` (`unsafe_code = "forbid"` in the
-workspace lints); the only `unsafe` is the FFI shim used to compare against C++. Errors are values in
+workspace lints and `#![forbid(unsafe_code)]` in the crate roots, so Bazel builds
+enforce it too); the only `unsafe` is the FFI shim used to compare against C++. Errors are values in
 the type signature instead of exceptions. The library is thread-safe by
 construction: every type is `Send + Sync` with no locks.
 
@@ -171,23 +172,23 @@ How it fits together:
 
 Result ([`results/aarch64_qemu_test.txt`](results/aarch64_qemu_test.txt)): 15 of 16
 Bazel test targets pass under QEMU, and the 16th (doc tests) is skipped by design. Per
-binary: 24 unit, 10 property, 1 golden, 7 CLI, 2 FFI and 1 live-parity Rust tests, plus
-the 14 original GoogleTest cases and 8 golden-freshness checks of the C++ reference,
+binary: 25 unit, 10 property, 1 golden, 7 CLI, 2 FFI and 2 live-parity Rust tests, plus
+the 15 original GoogleTest cases and 8 golden-freshness checks of the C++ reference,
 all built as ARM aarch64 ELF files.
 
 ## Tests
 
 | Suite | Count | What it checks |
 |---|---:|---|
-| Unit tests (`trajcore`) | 24 | Closed-form min-jerk/min-snap segments, validation, knot lookup, solver agreement, profiles, tracking |
+| Unit tests (`trajcore`) | 25 | Closed-form min-jerk/-snap/-crackle segments, validation, knot lookup, solver agreement, profiles, tracking |
 | Property tests (9 proptest properties × 192 cases, 1 deterministic) | 10 | Boundary conditions; waypoint pass-through; continuity of derivatives 0…2r-2; limits after rescaling; time-scaling invariance; translation equivariance; full vs partial LU; profile limits and monotonicity; min-snap beats stop-and-go |
 | Golden test | 1 (8 cases) | Rust vs stored C++ output on shared waypoint sets |
 | CLI tests | 7 | Parsing JSON/YAML, CSV output, overrides, error reporting without panics |
-| FFI + live parity | 2 + 1 | Rust and C++ side by side on 320 random problems |
+| FFI + live parity | 2 + 2 | Rust and C++ side by side on 320 random problems; C++ rejects single-segment minimum crackle that Rust solves exactly |
 | Doc tests | 12 | Every example in the API docs runs |
-| C++ (Bazel only) | 14 GoogleTest cases + 8 golden-freshness tests | The extracted C++ still passes its original suite; stored CSVs still match it |
+| C++ (Bazel only) | 15 GoogleTest cases + 8 golden-freshness tests | The extracted C++ still passes its original suite; stored CSVs still match it |
 
-Totals: `cargo test --workspace` runs 57 Rust tests
+Totals: `cargo test --workspace` runs 59 Rust tests
 ([`results/cargo_test.txt`](results/cargo_test.txt)). `bazel test //...` passes 16/16
 targets on the host ([`results/bazel_test_host.txt`](results/bazel_test_host.txt)).
 
@@ -218,14 +219,17 @@ is at most 1.1e-10.
 
 Property tests first failed with `SingularSystem` on valid minimum-crackle (r = 5)
 inputs. The C++ reference rejects exactly the same inputs. Eigen's
-`FullPivLU::isInvertible()` treats a pivot below `eps·n·max|pivot|` as zero, and
-because the cost blocks scale as `T^(1-2r)` (Hessian entries up to 2.5e7 for r = 5
-against O(1) constraint rows), that test misfires. The port therefore accepts a
+`FullPivLU::isInvertible()` treats a pivot below `eps·n·max|pivot|` as zero, and that
+test is not scale-invariant: for r = 5 the cost block has entries up to 2.5e7 against
+O(1) constraint rows, and across segments the cost weights scale as `T^(1-2r)`. The
+clearest case is a single segment. Its 10 boundary conditions fix the 10 coefficients
+uniquely (the rest-to-rest nonic 126τ⁵ − 420τ⁶ + 540τ⁷ − 315τ⁸ + 70τ⁹), yet C++
+rejects it for every duration tried, from 0.1 s to 30 s. The port therefore accepts a
 solution when its KKT **residual** is below 1e-9 (relative), and keeps the C++
-behaviour as `SingularityCheck::Pivots`. The parity test asserts that this mode
-rejects exactly what C++ rejects. From
-[`results/singularity_sweep.csv`](results/singularity_sweep.csv) (400 random problems
-per row):
+behaviour as `SingularityCheck::Pivots`. The parity tests assert that this mode
+rejects exactly what C++ rejects, and that the default returns the closed-form nonic
+where C++ refuses. From [`results/singularity_sweep.csv`](results/singularity_sweep.csv)
+(400 random problems of 1 to 7 segments per row):
 
 | r | max duration ratio | C++ rejects | Rust (pivot test) rejects | Rust (residual test, default) rejects |
 |---:|---:|---:|---:|---:|
@@ -234,11 +238,24 @@ per row):
 | 5 | 1.5 | 64 | 64 | 0 |
 | 5 | 4 | 59 | 59 | 0 |
 | 5 | 12 | 400 | 400 | 0 |
+| 5 | 50 | 400 | 400 | 0 |
 
-Orders 2 and 3 are never rejected. Solutions accepted by the residual test still
-satisfy every waypoint constraint, but emergent higher-derivative continuity degrades
-when durations span a wide range, so the property test uses 1e-3 for those
-derivatives.
+At ratios 1.5 and 4 the r = 5 rejections are exactly the single-segment problems in
+the sample; no multi-segment problem was rejected there. Orders 2 and 3 are never
+rejected.
+
+**How far to trust what the residual test accepts.**
+[`scripts/highprec_check.py`](scripts/highprec_check.py) assembles the KKT system
+independently and solves it in 60-digit arithmetic for the first 12 problems per row
+that C++ rejects ([`results/singularity_accuracy.csv`](results/singularity_accuracy.csv)).
+At r = 5 with ratios 1.5 and 4 the Rust trajectory is within 1.0e-11 m of the exact
+solution, so those rejections are spurious. At r = 4, 50:1 it is within 2.3e-5 m, and
+at r = 5, 12:1 within 7.7e-8 m. At r = 5, 50:1 the constraints still hold (to 4.1e-8)
+and the cost is optimal to 1.5e-12 relative, but the optimum is so flat that the
+trajectory is up to **0.63 m** from the exact minimiser (condition number ~2e21). That
+problem is ill-conditioned in double precision, and the residual test does not detect
+it; avoid such duration spreads at r = 5. Emergent higher-derivative continuity also
+degrades as durations spread, so the property test uses 1e-3 for those derivatives.
 
 ## Benchmarks: Rust vs C++
 
@@ -312,6 +329,9 @@ Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/be
 - **The tracking controller is deliberately simple:** pure pursuit on a kinematic
   unicycle with exact integration, with no dynamics, actuator lag, noise or slip. It
   tracks the x-y projection only.
+- **The residual check is not a conditioning check:** at r = 5 with segment durations
+  spanning 50:1 it accepts trajectories that satisfy every constraint but sit up to
+  0.63 m from the exact minimum-crackle solution (see the finding above).
 - **Time allocation is a heuristic** (trapezoidal per segment, then uniform scaling),
   not an optimised allocation. Peak limits are checked by sampling (200 per segment),
   not proven.
