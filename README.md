@@ -10,8 +10,9 @@ A Rust library and CLI for robot trajectory generation and tracking:
 - **trapezoidal** and **jerk-limited (S-curve)** rest-to-rest 1D profiles;
 - a **pure-pursuit** tracker on a unicycle model;
 - a **CLI** that reads waypoints from JSON or YAML and writes a sampled trajectory as CSV;
-- a **tractor-semitrailer** model derived by Lagrange's method with rolling constraints,
-  validated against an independent simulation, with gain-scheduled **LQR** and
+- a **tractor-semitrailer** model (no tyre slip) derived by Lagrange's method with rolling
+  constraints, cross-checked against an independent SciPy DAE simulation of the same
+  model, with gain-scheduled **LQR** and
   **LTV-MPC** tracking of minimum-snap references ([below](#vehicle-dynamics-and-control-trajcore-dyn)).
 
 It builds with **Cargo** and with **Bazel** (Bzlmod, `rules_rust`, `rules_cc`,
@@ -357,9 +358,11 @@ projected equations agree with the multiplier (KKT) solution to 8.5e-15
 
 [`tools/reference_sim.py`](tools/reference_sim.py) integrates the
 **maximal-coordinate DAE** (q, q̇, δ with the multipliers solved at every
-step, Baumgarte-stabilised) with SciPy DOP853 at rtol = atol = 1e-11. It
-shares nothing with the Rust code except the physical parameters and the
-input histories. Both are driven with the same inputs: a driven case
+step, Baumgarte-stabilised) with SciPy DOP853 at rtol = atol = 1e-11. Its
+M, c, A and Q come from the SymPy Lagrangian in `tools/eom_sympy.py`; it uses
+none of the reduced model (S, m̃ and its derivatives) and no Rust code. It
+does share the geometry, the no-slip constraints, the physical parameters
+and the input histories. Both are driven with the same inputs: a driven case
 (F = 2 + 4 sin 0.4t kN, ω = 0.15 sin 0.7t rad/s, 40 s) and a passive one
 (F = 0, ω = 0.25 cos 0.5t rad/s, 60 s). Source:
 [`results/vehicle_dynamics/validation.json`](results/vehicle_dynamics/validation.json).
@@ -369,7 +372,7 @@ input histories. Both are driven with the same inputs: a driven case
 | driven, RK4 h = 0.01 s | 3.6e-10 m | 9.0e-10 m | 1.9e-11 rad | 8.0e-12 m/s | E(t) − E(0) − ∫F v dt within 2.2e-7 of max E for both (trapezoidal quadrature of the work) |
 | passive, RK4 h = 0.01 s | 1.4e-10 m | 3.2e-10 m | 7.3e-12 rad | 2.6e-11 m/s | drift 2.1e-11 (Rust), 2.2e-12 (SciPy) relative |
 
-Halving the RK4 step to h = 0.02 s raises the position error by 2^3.97 and
+Doubling the RK4 step to h = 0.02 s raises the position error by 2^3.97 and
 2^4.01, the expected fourth order. In the passive run the speed varies
 between 3.97 and 4.62 m/s while the kinetic energy stays constant.
 
@@ -462,7 +465,10 @@ say:
   (72 samples over a bound) and relies on the actuator to clip; MPC plans
   within the limits (0 violations in every case). With these mild weights
   the clipped LQR still recovered well, so the cost of ignoring the
-  constraints was small here.
+  constraints was small here. In the combined case the plant needs up to
+  about 16.7 kN at peak acceleration (1.2 × 11.4 kN + 3 kN), above the
+  15 kN limit, so both controllers saturate the force: MPC plans at the
+  bound, the LQR commanded up to 40.8 kN and the actuator clipped it.
 - **Mass and inertia ±20 % hardly matter** (RMS 0.055 to 0.057 m): with
   ideal rolling constraints mass only enters the speed equation, so the
   error is along the path. A tyre model would couple mass and inertia into
