@@ -1,0 +1,52 @@
+# aarch64 cross-build + QEMU user-mode test run (branch vehicle-dynamics-control)
+date: 2026-12-16T15:01:59Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+bazel: bazel 9.3.3
+qemu: qemu-aarch64 version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+cross gcc: aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+
+## bazel build --config=aarch64 //...
+INFO: Found 38 targets...
+INFO: Elapsed time: 40.308s, Critical Path: 13.61s
+INFO: Build completed successfully, 310 total actions
+
+## bazel test --config=qemu_aarch64 //... (results not cached)
+
+INFO: Found 17 targets and 21 test targets...
+INFO: Elapsed time: 80.443s, Critical Path: 40.73s
+INFO: Build completed successfully, 464 total actions
+//crates/trajcore:doc_test                                              SKIPPED
+//crates/trajcore-dyn:doc_test                                          SKIPPED
+//cpp_reference:golden_helix_10_test                                     PASSED in 0.6s
+//cpp_reference:golden_min_accel_fixed_test                              PASSED in 0.2s
+//cpp_reference:golden_min_crackle_fixed_test                            PASSED in 0.3s
+//cpp_reference:golden_random_20_test                                    PASSED in 0.9s
+//cpp_reference:golden_single_segment_test                               PASSED in 0.2s
+//cpp_reference:golden_square_min_jerk_test                              PASSED in 0.8s
+//cpp_reference:golden_square_min_snap_test                              PASSED in 0.8s
+//cpp_reference:golden_zigzag_fixed_test                                 PASSED in 0.6s
+//cpp_reference:trajectory_test                                          PASSED in 0.6s
+//crates/trajcore:golden_test                                            PASSED in 0.5s
+//crates/trajcore:properties_test                                        PASSED in 2.6s
+//crates/trajcore:unit_test                                              PASSED in 0.9s
+//crates/trajcore-cli:unit_test                                          PASSED in 0.4s
+//crates/trajcore-cpp:live_parity_test                                   PASSED in 18.3s
+//crates/trajcore-cpp:unit_test                                          PASSED in 0.3s
+//crates/trajcore-dyn:closed_loop_test                                   PASSED in 17.7s
+//crates/trajcore-dyn:dare_vectors_test                                  PASSED in 0.2s
+//crates/trajcore-dyn:eom_vectors_test                                   PASSED in 0.1s
+//crates/trajcore-dyn:unit_test                                          PASSED in 0.2s
+
+Executed 19 out of 21 tests: 19 tests pass and 2 were skipped.
+
+## file types of the trajcore-dyn binaries
+crates/trajcore-dyn/vehicle_dyn: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore-dyn/unit_test: ELF 64-bit LSB pie executable, ARM aarch64
+crates/trajcore-dyn/closed_loop_test: ELF 64-bit LSB pie executable, ARM aarch64
+
+## trajcore-dyn test binaries run directly under QEMU (per-test counts)
+crates/trajcore-dyn/unit_test: test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+crates/trajcore-dyn/eom_vectors_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+crates/trajcore-dyn/dare_vectors_test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+crates/trajcore-dyn/closed_loop_test: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.40s
+(compiler warnings from the Eigen NEON headers in the C++ reference build are omitted)

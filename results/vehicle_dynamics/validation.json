@@ -1,0 +1,63 @@
+{
+  "integrator": "scipy DOP853, rtol=atol=1e-11",
+  "baumgarte_gamma": 5.0,
+  "cases": {
+    "driven": {
+      "duration_s": 40.0,
+      "reference_nfev": 5570,
+      "reference_wall_s": 0.8626734139979817,
+      "reference_max_constraint_residual_mps": 1.171415853207236e-09,
+      "rust_h0.01": {
+        "pos_rms_m": 3.59944370153248e-10,
+        "pos_max_m": 9.008603447355308e-10,
+        "theta1_rms_rad": 2.126905437703752e-11,
+        "theta2_rms_rad": 1.9031912781543345e-11,
+        "v_rms_mps": 8.017426897611748e-12,
+        "delta_rms_rad": 2.162036922645518e-13
+      },
+      "rust_h0.02": {
+        "pos_rms_m": 5.629374324259097e-09,
+        "pos_max_m": 1.3975674750762909e-08,
+        "theta1_rms_rad": 3.2174733633323934e-10,
+        "theta2_rms_rad": 2.9502539462376116e-10,
+        "v_rms_mps": 9.62117636492919e-11,
+        "delta_rms_rad": 3.472346067748217e-12
+      },
+      "rk4_order_estimate_pos": 3.9671287245528237,
+      "energy_initial_J": 99000.0,
+      "rust_energy_balance_max_rel": 2.207882782796442e-07,
+      "reference_energy_balance_max_rel": 2.2078913121889344e-07
+    },
+    "passive": {
+      "duration_s": 60.0,
+      "reference_nfev": 9449,
+      "reference_wall_s": 0.9665074810036458,
+      "reference_max_constraint_residual_mps": 9.456571081756238e-10,
+      "rust_h0.01": {
+        "pos_rms_m": 1.3783662242507658e-10,
+        "pos_max_m": 3.2144771496801873e-10,
+        "theta1_rms_rad": 6.535689494165762e-12,
+        "theta2_rms_rad": 7.309046936044377e-12,
+        "v_rms_mps": 2.6301072815159724e-11,
+        "delta_rms_rad": 7.69489253925128e-14
+      },
+      "rust_h0.02": {
+        "pos_rms_m": 2.2149665129090745e-09,
+        "pos_max_m": 5.032197355869956e-09,
+        "theta1_rms_rad": 1.0045108712573576e-10,
+        "theta2_rms_rad": 1.1661885500566324e-10,
+        "v_rms_mps": 4.205675721545139e-10,
+        "delta_rms_rad": 1.2307958323203606e-12
+      },
+      "rk4_order_estimate_pos": 4.006253727335808,
+      "energy_initial_J": 176000.0,
+      "reference_energy_rel_drift": 2.1641013022004204e-12,
+      "rust_energy_rel_drift_h0.01": 2.0925654098391532e-11,
+      "rust_energy_rel_drift_h0.02": 3.3555592050437224e-10,
+      "speed_range_mps": [
+        3.9657885306265865,
+        4.619007248664825
+      ]
+    }
+  }
+}

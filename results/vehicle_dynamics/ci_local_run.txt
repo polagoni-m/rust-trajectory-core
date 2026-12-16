@@ -1,0 +1,162 @@
+# Local run of the CI steps in .github/workflows/ci.yml (jobs cargo and vehicle-dynamics)
+date: 2026-12-16T15:08:13Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64, Ubuntu 24.04.5 LTS
+cargo 1.100.1 (3acc79c0c 2026-11-05); rustc 1.100.1 (20ddd0171 2026-11-25); Python 3.12.3
+python packages: numpy 1.26.4 scipy 1.11.4 sympy 1.12
+(dependencies were installed already, so the install steps are not repeated here)
+
+## job cargo
+
+### cargo fmt --all --check
+exit status: 0
+
+### cargo clippy -j4 --workspace --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.55s
+exit status: 0
+
+### cargo test -j4 2>&1 | grep -E '^(test result|     Running|   Doc-tests)'
+     Running unittests src/lib.rs (target/debug/build/trajcore/a3e54f1aefed9e80/out/trajcore-a3e54f1aefed9e80)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/golden.rs (target/debug/build/trajcore/35d12fb113fbb54b/out/golden-35d12fb113fbb54b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s
+     Running tests/properties.rs (target/debug/build/trajcore/be49eea611f9d5a4/out/properties-be49eea611f9d5a4)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.01s
+     Running unittests src/lib.rs (target/debug/build/trajcore-cli/cf3333a4832afc3a/out/trajcore_cli-cf3333a4832afc3a)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running unittests src/main.rs (target/debug/build/trajcore-cli/8bbaa519f48bea9f/out/trajcore-8bbaa519f48bea9f)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/build/trajcore-dyn/1ede4e37a89973b9/out/trajcore_dyn-1ede4e37a89973b9)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/bin/vehicle_dyn.rs (target/debug/build/trajcore-dyn/f65cfa4a7ca8c7d0/out/vehicle_dyn-f65cfa4a7ca8c7d0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/closed_loop.rs (target/debug/build/trajcore-dyn/0750a85c71a965c3/out/closed_loop-0750a85c71a965c3)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.10s
+     Running tests/dare_vectors.rs (target/debug/build/trajcore-dyn/798e7c4f5ee3c5dc/out/dare_vectors-798e7c4f5ee3c5dc)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/eom_vectors.rs (target/debug/build/trajcore-dyn/55418ee1196c1833/out/eom_vectors-55418ee1196c1833)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests trajcore
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests trajcore_cli
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests trajcore_dyn
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit status: 0
+
+### cargo test -j4 --workspace 2>&1 | grep -E '^(test result|     Running|   Doc-tests)'
+     Running unittests src/lib.rs (target/debug/build/trajcore/731f60b675990178/out/trajcore-731f60b675990178)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/golden.rs (target/debug/build/trajcore/aa4419f1516b31e2/out/golden-aa4419f1516b31e2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+     Running tests/properties.rs (target/debug/build/trajcore/64367a04b01ce131/out/properties-64367a04b01ce131)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.38s
+     Running unittests src/lib.rs (target/debug/build/trajcore-cli/f83e552cc2bf1f93/out/trajcore_cli-f83e552cc2bf1f93)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running unittests src/main.rs (target/debug/build/trajcore-cli/dc739648d93a2819/out/trajcore-dc739648d93a2819)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (target/debug/build/trajcore-cpp/a7072a2c00fb2e46/out/trajcore_cpp-a7072a2c00fb2e46)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/live_parity.rs (target/debug/build/trajcore-cpp/8c793febd573ffd9/out/live_parity-8c793febd573ffd9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 41.54s
+     Running unittests src/lib.rs (target/debug/build/trajcore-dyn/7bd0d8051bec9eb0/out/trajcore_dyn-7bd0d8051bec9eb0)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src/bin/vehicle_dyn.rs (target/debug/build/trajcore-dyn/cea6ea4b289bd3ae/out/vehicle_dyn-cea6ea4b289bd3ae)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/closed_loop.rs (target/debug/build/trajcore-dyn/4b0bdec2e4956559/out/closed_loop-4b0bdec2e4956559)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.09s
+     Running tests/dare_vectors.rs (target/debug/build/trajcore-dyn/7bcff6e0fbce2a67/out/dare_vectors-7bcff6e0fbce2a67)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests/eom_vectors.rs (target/debug/build/trajcore-dyn/51e9788eb1cdf8b1/out/eom_vectors-51e9788eb1cdf8b1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests trajcore
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+   Doc-tests trajcore_cli
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests trajcore_cpp
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests trajcore_dyn
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit status: 0
+
+### cargo bench -j4 -p trajcore-cpp --no-run 2>&1 | tail -3
+    Finished `bench` profile [optimized] target(s) in 39.27s
+  Executable benches src/lib.rs (target/release/build/trajcore-cpp/c4a2fa55ba4d17ec/out/trajcore_cpp-c4a2fa55ba4d17ec)
+  Executable benches/generation.rs (target/release/build/trajcore-cpp/bf5900a17187cafa/out/generation-bf5900a17187cafa)
+exit status: 0
+
+## job vehicle-dynamics
+
+### python3 tools/eom_sympy.py --check
+check: A(q, delta) S(q, delta) = 0 (symbolic)
+check: S^T M S == m1 + J1 k1^2 + m2 g^2 + J2 k2^2 (symbolic)
+check: T(q, S v) == m_tilde v^2 / 2 (symbolic)
+check: projected equations vs multiplier (DAE) solution, max rel diff 8.48e-15
+check: projected v' vs energy-balance form, max rel diff 2.81e-10
+stored vectors: 48 rows, max rel diff 0.00e+00
+exit status: 0
+
+### python3 tools/dare_vectors.py --check
+stored DARE vectors: 12 rows, max rel diff 0.00e+00
+exit status: 0
+
+### cargo test -j4 -p trajcore-dyn 2>&1 | grep -E '^(test result|     Running|   Doc-tests)'
+     Running unittests src/lib.rs (target/debug/build/trajcore-dyn/9ef3953dcd7c0c11/out/trajcore_dyn-9ef3953dcd7c0c11)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/bin/vehicle_dyn.rs (target/debug/build/trajcore-dyn/65616145c91bfaf0/out/vehicle_dyn-65616145c91bfaf0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/closed_loop.rs (target/debug/build/trajcore-dyn/50b47dd77cdde820/out/closed_loop-50b47dd77cdde820)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.67s
+     Running tests/dare_vectors.rs (target/debug/build/trajcore-dyn/d92ed103612b099e/out/dare_vectors-d92ed103612b099e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/eom_vectors.rs (target/debug/build/trajcore-dyn/e6003560be969e1f/out/eom_vectors-e6003560be969e1f)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests trajcore_dyn
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit status: 0
+
+### cargo run -j4 --release -p trajcore-dyn --bin vehicle_dyn -- validate $RUNNER_TEMP/validate
+    Finished `release` profile [optimized] target(s) in 3.58s
+     Running `target/release/vehicle_dyn validate $RUNNER_TEMP/validate`
+driven_h0.01: 9.2 ms
+driven_h0.02: 4.8 ms
+passive_h0.01: 13.1 ms
+passive_h0.02: 4.4 ms
+exit status: 0
+
+### python3 tools/reference_sim.py $RUNNER_TEMP/validate --check | grep -E 'pos_rms|energy|OK|failed'
+  "pos_rms_m": 3.59944370153248e-10,
+  "pos_rms_m": 5.629374324259097e-09,
+ "energy_initial_J": 99000.0,
+ "rust_energy_balance_max_rel": 2.207882782796442e-07,
+ "reference_energy_balance_max_rel": 2.2078913121889344e-07
+  "pos_rms_m": 1.3783662242507658e-10,
+  "pos_rms_m": 2.2149665129090745e-09,
+ "energy_initial_J": 176000.0,
+ "reference_energy_rel_drift": 2.1641013022004204e-12,
+ "rust_energy_rel_drift_h0.01": 2.0925654098391532e-11,
+ "rust_energy_rel_drift_h0.02": 3.3555592050437224e-10,
+validation OK
+exit status: 0
+
+### cargo run -j4 --release -p trajcore-dyn --bin vehicle_dyn -- compare $RUNNER_TEMP/compare | tail -18
+    Finished `release` profile [optimized] target(s) in 0.05s
+     Running `target/release/vehicle_dyn compare $RUNNER_TEMP/compare`
+| case | controller | RMS pos [m] | max pos [m] | RMS trailer [m] | max trailer [m] | input viol. | slew viol. | steer stop | median [us] | p99 [us] | failures |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| nominal | LQR | 0.001 | 0.003 | 0.001 | 0.003 | 0 | 0 | 0 | 0.03 | 0.12 | 0 |
+| nominal | MPC | 0.000 | 0.001 | 0.000 | 0.001 | 0 | 0 | 0 | 2727.73 | 4902.77 | 0 |
+| initial offset 1 m, 0.05 rad | LQR | 0.275 | 1.038 | 0.339 | 1.021 | 6 | 5 | 0 | 0.02 | 0.04 | 0 |
+| initial offset 1 m, 0.05 rad | MPC | 0.286 | 1.038 | 0.346 | 1.016 | 0 | 0 | 0 | 2651.93 | 4664.00 | 0 |
+| initial offset 3 m | LQR | 0.779 | 3.000 | 0.973 | 3.002 | 72 | 7 | 0 | 0.03 | 0.20 | 0 |
+| initial offset 3 m | MPC | 0.809 | 3.000 | 1.000 | 3.000 | 0 | 0 | 0 | 2640.85 | 4848.02 | 0 |
+| mass and inertia -20 % | LQR | 0.055 | 0.116 | 0.055 | 0.116 | 0 | 0 | 0 | 0.02 | 0.05 | 0 |
+| mass and inertia -20 % | MPC | 0.055 | 0.116 | 0.055 | 0.115 | 0 | 0 | 0 | 2945.45 | 18459.49 | 0 |
+| mass and inertia +20 % | LQR | 0.057 | 0.121 | 0.056 | 0.121 | 0 | 0 | 0 | 0.03 | 0.24 | 0 |
+| mass and inertia +20 % | MPC | 0.057 | 0.121 | 0.057 | 0.121 | 0 | 0 | 0 | 2917.77 | 12268.99 | 0 |
+| force disturbance -3 kN | LQR | 0.150 | 0.160 | 0.151 | 0.159 | 0 | 0 | 0 | 0.03 | 0.24 | 0 |
+| force disturbance -3 kN | MPC | 0.152 | 0.160 | 0.151 | 0.160 | 0 | 0 | 0 | 3128.65 | 12309.96 | 0 |
+| steering bias 0.02 rad | LQR | 0.155 | 0.174 | 0.151 | 0.172 | 0 | 0 | 0 | 0.03 | 0.17 | 0 |
+| steering bias 0.02 rad | MPC | 0.156 | 0.174 | 0.154 | 0.177 | 0 | 0 | 0 | 2980.39 | 11325.46 | 0 |
+| combined (+20 %, -3 kN, bias, offset) | LQR | 0.591 | 1.534 | 0.623 | 1.545 | 172 | 221 | 0 | 0.03 | 0.32 | 0 |
+| combined (+20 %, -3 kN, bias, offset) | MPC | 0.650 | 1.677 | 0.677 | 1.690 | 0 | 0 | 0 | 3507.15 | 13543.00 | 0 |
+exit status: 0

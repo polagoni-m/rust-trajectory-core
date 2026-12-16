@@ -1,0 +1,10 @@
+# python3 tools/eom_sympy.py --check
+check: A(q, delta) S(q, delta) = 0 (symbolic)
+check: S^T M S == m1 + J1 k1^2 + m2 g^2 + J2 k2^2 (symbolic)
+check: T(q, S v) == m_tilde v^2 / 2 (symbolic)
+check: projected equations vs multiplier (DAE) solution, max rel diff 8.48e-15
+check: projected v' vs energy-balance form, max rel diff 2.81e-10
+stored vectors: 48 rows, max rel diff 0.00e+00
+
+# python3 tools/dare_vectors.py --check
+stored DARE vectors: 12 rows, max rel diff 0.00e+00

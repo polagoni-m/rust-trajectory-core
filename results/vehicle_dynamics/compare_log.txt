@@ -1,0 +1,48 @@
+# vehicle_dyn compare (machine: AMD Ryzen 5 8645HS w/ Radeon 760M Graphics, shared with other jobs)
+{
+  "closed_loop_samples": 891,
+  "dt_s": 0.05,
+  "horizon": 40,
+  "limits": {
+    "delta_max_rad": 0.55,
+    "f_max_n": 15000.0,
+    "f_rate_max_nps": 10000.0,
+    "omega_max_radps": 0.25
+  },
+  "lqr_max_closed_loop_spectral_radius": 0.9942651715403854,
+  "lqr_max_dare_residual": 5.5913638261145006e-14,
+  "lqr_schedule_time_s": 0.044977564,
+  "max_abs_articulation_rad": 0.3135445836123939,
+  "max_abs_delta_rad": 0.2567150655623802,
+  "max_abs_force_n": 11390.722358054094,
+  "max_abs_lateral_accel_mps2": 1.09076457098606,
+  "max_abs_omega_radps": 0.11930783682943703,
+  "max_abs_tangential_accel_mps2": 0.5193371260673035,
+  "max_one_step_defect": 0.00015045387067994285,
+  "max_speed_mps": 5.2113621390640175,
+  "min_speed_mps": 1.0001313587260416,
+  "path_duration_s": 60.1024754695518,
+  "samples": 932,
+  "setup_time_s": 0.100206153,
+  "substeps": 5,
+  "window_end_s": 53.455000000000005,
+  "window_start_s": 6.905
+}
+| case | controller | RMS pos [m] | max pos [m] | RMS trailer [m] | max trailer [m] | input viol. | slew viol. | steer stop | median [us] | p99 [us] | failures |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| nominal | LQR | 0.001 | 0.003 | 0.001 | 0.003 | 0 | 0 | 0 | 0.03 | 0.23 | 0 |
+| nominal | MPC | 0.000 | 0.001 | 0.000 | 0.001 | 0 | 0 | 0 | 2783.31 | 6167.83 | 0 |
+| initial offset 1 m, 0.05 rad | LQR | 0.275 | 1.038 | 0.339 | 1.021 | 6 | 5 | 0 | 0.04 | 0.13 | 0 |
+| initial offset 1 m, 0.05 rad | MPC | 0.286 | 1.038 | 0.346 | 1.016 | 0 | 0 | 0 | 2868.85 | 10403.97 | 0 |
+| initial offset 3 m | LQR | 0.779 | 3.000 | 0.973 | 3.002 | 72 | 7 | 0 | 0.02 | 0.10 | 0 |
+| initial offset 3 m | MPC | 0.809 | 3.000 | 1.000 | 3.000 | 0 | 0 | 0 | 2547.21 | 5129.91 | 0 |
+| mass and inertia -20 % | LQR | 0.055 | 0.116 | 0.055 | 0.116 | 0 | 0 | 0 | 0.03 | 0.13 | 0 |
+| mass and inertia -20 % | MPC | 0.055 | 0.116 | 0.055 | 0.115 | 0 | 0 | 0 | 2547.93 | 5090.21 | 0 |
+| mass and inertia +20 % | LQR | 0.057 | 0.121 | 0.056 | 0.121 | 0 | 0 | 0 | 0.04 | 0.14 | 0 |
+| mass and inertia +20 % | MPC | 0.057 | 0.121 | 0.057 | 0.121 | 0 | 0 | 0 | 2645.53 | 4766.22 | 0 |
+| force disturbance -3 kN | LQR | 0.150 | 0.160 | 0.151 | 0.159 | 0 | 0 | 0 | 0.03 | 0.27 | 0 |
+| force disturbance -3 kN | MPC | 0.152 | 0.160 | 0.151 | 0.160 | 0 | 0 | 0 | 2922.50 | 6527.13 | 0 |
+| steering bias 0.02 rad | LQR | 0.155 | 0.174 | 0.151 | 0.172 | 0 | 0 | 0 | 0.03 | 0.07 | 0 |
+| steering bias 0.02 rad | MPC | 0.156 | 0.174 | 0.154 | 0.177 | 0 | 0 | 0 | 2690.87 | 5369.48 | 0 |
+| combined (+20 %, -3 kN, bias, offset) | LQR | 0.591 | 1.534 | 0.623 | 1.545 | 172 | 221 | 0 | 0.03 | 0.07 | 0 |
+| combined (+20 %, -3 kN, bias, offset) | MPC | 0.650 | 1.677 | 0.677 | 1.690 | 0 | 0 | 0 | 2959.71 | 6275.13 | 0 |
