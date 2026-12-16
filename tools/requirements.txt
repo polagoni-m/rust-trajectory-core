@@ -1,0 +1,6 @@
+# Python tools for trajcore-dyn (tools/eom_sympy.py, tools/dare_vectors.py,
+# tools/reference_sim.py). These are the versions the stored test vectors and
+# results were produced with. matplotlib (3.6.3) is only needed for plots.
+numpy==1.26.4
+scipy==1.11.4
+sympy==1.12
