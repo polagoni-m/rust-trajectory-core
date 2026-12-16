@@ -13,3 +13,9 @@ filegroup(
     name = "waypoints",
     srcs = glob(["waypoints/*"]),
 )
+
+# Test vectors for trajcore-dyn: SymPy-derived dynamics and SciPy DARE solutions.
+filegroup(
+    name = "vehicle",
+    srcs = glob(["vehicle/*"]),
+)

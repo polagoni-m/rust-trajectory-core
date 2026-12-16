@@ -1,0 +1,75 @@
+load("@crates//:defs.bzl", "all_crate_deps")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_doc_test", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "trajcore_dyn",
+    srcs = glob(
+        ["src/**/*.rs"],
+        exclude = ["src/bin/**"],
+    ),
+    crate_root = "src/lib.rs",
+    # clarabel uses derive_builder and enum_dispatch.
+    proc_macro_deps = all_crate_deps(proc_macro = True),
+    version = "0.1.0",
+    deps = ["//crates/trajcore"] + all_crate_deps(normal = True),
+)
+
+rust_binary(
+    name = "vehicle_dyn",
+    srcs = ["src/bin/vehicle_dyn.rs"],
+    version = "0.1.0",
+    deps = [":trajcore_dyn"] + all_crate_deps(normal = True),
+)
+
+rust_test(
+    name = "unit_test",
+    size = "small",
+    crate = ":trajcore_dyn",
+    deps = all_crate_deps(normal_dev = True),
+)
+
+# SymPy-derived dynamics and Jacobians (tools/eom_sympy.py).
+rust_test(
+    name = "eom_vectors_test",
+    size = "small",
+    srcs = [
+        "tests/common/mod.rs",
+        "tests/eom_vectors.rs",
+    ],
+    crate_root = "tests/eom_vectors.rs",
+    data = ["//testdata:vehicle"],
+    deps = [":trajcore_dyn"] + all_crate_deps(normal = True),
+)
+
+# DARE solutions from SciPy (tools/dare_vectors.py).
+rust_test(
+    name = "dare_vectors_test",
+    size = "small",
+    srcs = [
+        "tests/common/mod.rs",
+        "tests/dare_vectors.rs",
+    ],
+    crate_root = "tests/dare_vectors.rs",
+    data = ["//testdata:vehicle"],
+    deps = [":trajcore_dyn"] + all_crate_deps(normal = True),
+)
+
+# Closed-loop regression: LQR over the whole manoeuvre, 300 MPC solves.
+rust_test(
+    name = "closed_loop_test",
+    size = "medium",
+    srcs = ["tests/closed_loop.rs"],
+    deps = [":trajcore_dyn"] + all_crate_deps(normal = True),
+)
+
+rust_doc_test(
+    name = "doc_test",
+    crate = ":trajcore_dyn",
+    target_compatible_with = select({
+        "@platforms//cpu:aarch64": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    deps = ["//crates/trajcore"] + all_crate_deps(normal = True),
+)
