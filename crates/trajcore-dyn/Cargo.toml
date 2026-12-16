@@ -1,0 +1,19 @@
+[package]
+name = "trajcore-dyn"
+description = "Tractor-semitrailer equations of motion, minimum-snap references, LQR and LTV-MPC tracking"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords = ["robotics", "vehicle-dynamics", "lqr", "mpc", "trajectory"]
+categories = ["science::robotics", "mathematics"]
+
+[dependencies]
+trajcore.workspace = true
+nalgebra.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

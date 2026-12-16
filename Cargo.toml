@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/trajcore", "crates/trajcore-cli", "crates/trajcore-cpp"]
+members = ["crates/trajcore", "crates/trajcore-cli", "crates/trajcore-cpp", "crates/trajcore-dyn"]
 # `cargo build` / `cargo test` at the root skip the C++ comparison crate, which
 # needs Eigen headers (libeigen3-dev). Use `-p trajcore-cpp` or `--workspace`.
-default-members = ["crates/trajcore", "crates/trajcore-cli"]
+default-members = ["crates/trajcore", "crates/trajcore-cli", "crates/trajcore-dyn"]
 
 [workspace.package]
 version = "0.1.0"

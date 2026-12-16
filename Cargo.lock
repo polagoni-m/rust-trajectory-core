@@ -976,6 +976,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "trajcore-dyn"
+version = "0.1.0"
+dependencies = [
+ "nalgebra",
+ "thiserror",
+ "trajcore",
+]
+
+[[package]]
 name = "typenum"
 version = "1.20.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
