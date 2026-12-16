@@ -79,3 +79,28 @@ jobs:
         run: |
           bin="$(bazel info --config=aarch64 --compilation_mode=opt bazel-bin)"
           file "$bin/crates/trajcore-cli/trajcore" | tee /dev/stderr | grep -q "ARM aarch64"
+
+  vehicle-dynamics:
+    name: vehicle dynamics (SymPy cross-check, reference sim, LQR/MPC)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install SymPy, SciPy and NumPy (pinned)
+        run: python3 -m pip install -r tools/requirements.txt
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: re-derive the equations of motion and check the stored test vectors
+        run: |
+          python3 tools/eom_sympy.py --check
+          python3 tools/dare_vectors.py --check
+      - name: trajcore-dyn tests (Jacobians, SymPy and SciPy vectors, DARE, MPC constraints, closed loop)
+        run: cargo test -p trajcore-dyn
+      - name: Rust model vs independent SciPy DAE simulation
+        run: |
+          cargo run --release -p trajcore-dyn --bin vehicle_dyn -- validate "$RUNNER_TEMP/validate"
+          python3 tools/reference_sim.py "$RUNNER_TEMP/validate" --check
+      - name: closed-loop LQR vs MPC comparison
+        run: cargo run --release -p trajcore-dyn --bin vehicle_dyn -- compare "$RUNNER_TEMP/compare"
