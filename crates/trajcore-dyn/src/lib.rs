@@ -8,6 +8,11 @@
 //!   analytic Jacobians. Derivation: `docs/eom.md`; symbolic cross-check:
 //!   `tools/eom_sympy.py`.
 //! * [`integrate`]: RK4 and the exact Jacobian of the discrete RK4 map.
+//! * [`reference`]: a dynamically feasible reference from a minimum-snap path
+//!   of the tractor rear axle (flat output of the tractor), with the trailer
+//!   heading integrated along it.
+//! * [`dare`]: discrete algebraic Riccati equation by structured doubling.
+//! * [`lqr`]: gain-scheduled LQR along the reference.
 //!
 //! ```
 //! use trajcore_dyn::integrate::step;
@@ -28,8 +33,12 @@
 // k2_p / k2_d / m_pd, ...), which clippy's naming lints would otherwise flag.
 #![allow(clippy::many_single_char_names, clippy::similar_names)]
 
+pub mod control;
+pub mod dare;
 pub mod integrate;
+pub mod lqr;
 pub mod model;
+pub mod reference;
 
 use std::f64::consts::PI;
 
