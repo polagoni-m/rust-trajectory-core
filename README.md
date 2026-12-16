@@ -31,8 +31,10 @@ the type signature instead of exceptions. The library is thread-safe by
 construction: every type is `Send + Sync` with no locks.
 
 Bazel matters for the same reason at the team level. One build graph covers Rust and
-C++, dependencies are pinned and sandboxed, the same targets cross-compile for an
-ARM flight computer, and the results can be shared through a remote cache.
+C++, dependencies are pinned and sandboxed, the same targets cross-compile to
+aarch64 (the kind of ARM companion computer a drone would carry; in this repo the
+aarch64 build is only run under QEMU, not on any hardware), and the results can be
+shared through a remote cache.
 
 ## Minimum snap in brief
 
