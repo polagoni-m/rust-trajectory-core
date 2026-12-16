@@ -24,6 +24,9 @@ clap = { version = "4", features = ["derive"] }
 proptest = "1"
 criterion = { version = "0.7", default-features = false, features = ["cargo_bench_support"] }
 cc = "1"
+# Interior-point conic solver (pure Rust) for the MPC QP. Default features are
+# kept: 0.11.1 does not compile with the `serde` feature turned off.
+clarabel = "0.11"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

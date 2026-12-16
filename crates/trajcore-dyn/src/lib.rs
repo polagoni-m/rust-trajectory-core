@@ -13,6 +13,11 @@
 //!   heading integrated along it.
 //! * [`dare`]: discrete algebraic Riccati equation by structured doubling.
 //! * [`lqr`]: gain-scheduled LQR along the reference.
+//! * [`mpc`]: linear time-varying MPC as a sparse QP solved with Clarabel,
+//!   with force, steering-rate, steering-angle and force-slew constraints.
+//! * [`sim`]: closed-loop simulation with saturation, parameter mismatch and
+//!   disturbances.
+//! * [`scenario`]: the evaluation set-up used by the experiment binary.
 //!
 //! ```
 //! use trajcore_dyn::integrate::step;
@@ -38,7 +43,10 @@ pub mod dare;
 pub mod integrate;
 pub mod lqr;
 pub mod model;
+pub mod mpc;
 pub mod reference;
+pub mod scenario;
+pub mod sim;
 
 use std::f64::consts::PI;
 
