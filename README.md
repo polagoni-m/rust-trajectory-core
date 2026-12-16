@@ -9,7 +9,10 @@ A Rust library and CLI for robot trajectory generation and tracking:
   allocation, limit-based time scaling and derivatives up to snap;
 - **trapezoidal** and **jerk-limited (S-curve)** rest-to-rest 1D profiles;
 - a **pure-pursuit** tracker on a unicycle model;
-- a **CLI** that reads waypoints from JSON or YAML and writes a sampled trajectory as CSV.
+- a **CLI** that reads waypoints from JSON or YAML and writes a sampled trajectory as CSV;
+- a **tractor-semitrailer** model derived by Lagrange's method with rolling constraints,
+  validated against an independent simulation, with gain-scheduled **LQR** and
+  **LTV-MPC** tracking of minimum-snap references ([below](#vehicle-dynamics-and-control-trajcore-dyn)).
 
 It builds with **Cargo** and with **Bazel** (Bzlmod, `rules_rust`, `rules_cc`,
 `crate_universe`). Bazel also **cross-compiles to aarch64**, and the aarch64 tests
@@ -94,10 +97,12 @@ flowchart LR
 | `crates/trajcore/` | The library: `minsnap`, `time_alloc`, `poly`, `profile`, `tracking`, `error` |
 | `crates/trajcore-cli/` | `trajcore plan` / `profile` / `track` |
 | `crates/trajcore-cpp/` | FFI wrapper over the C++ reference, live parity test, criterion benches, singularity sweep |
+| `crates/trajcore-dyn/` | Tractor-semitrailer model, RK4 and exact discrete Jacobians, flat-output reference, DARE, LQR, LTV-MPC (Clarabel), closed-loop simulation |
+| `docs/eom.md`, `tools/` | Derivation of the equations of motion; SymPy cross-check, SciPy reference simulation and DARE vectors, plots |
 | `cpp_reference/` | Extracted C++ planner (unchanged, with attribution), C API, golden tool, original GoogleTest suite |
 | `testdata/` | Shared waypoint sets (`*.case`), C++ reference CSVs, example CLI inputs |
 | `platforms/`, `toolchains/` | aarch64 platform, cross C++ toolchain, QEMU test toolchain |
-| `results/` | Every number quoted in this README |
+| `results/` | Every number quoted in this README (`results/vehicle_dynamics/` for `trajcore-dyn`) |
 
 ## Build and test
 
@@ -188,7 +193,9 @@ all built as ARM aarch64 ELF files.
 | Doc tests | 12 | Every example in the API docs runs |
 | C++ (Bazel only) | 15 GoogleTest cases + 8 golden-freshness tests | The extracted C++ still passes its original suite; stored CSVs still match it |
 
-Totals: `cargo test --workspace` runs 59 Rust tests
+The table covers the trajectory crates; `trajcore-dyn` has its own tests, listed
+in [its section](#tests-bazel-and-reproduction). Totals before `trajcore-dyn`:
+`cargo test --workspace` runs 59 Rust tests
 ([`results/cargo_test.txt`](results/cargo_test.txt)). `bazel test //...` passes 16/16
 targets on the host ([`results/bazel_test_host.txt`](results/bazel_test_host.txt)).
 
@@ -307,9 +314,215 @@ What this says, honestly:
 
 Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/bench_report.py`.
 
+## Vehicle dynamics and control (`trajcore-dyn`)
+
+The `crates/trajcore-dyn` crate adds an articulated vehicle, a
+**tractor-semitrailer**, on top of the planner: equations of motion derived
+by Lagrange's method with nonholonomic constraints, a reference built from the
+minimum-snap path, and two tracking controllers, a gain-scheduled **LQR** and
+a linear time-varying **MPC**, compared under constraints, parameter mismatch
+and disturbances. Everything here is simulation only.
+
+### Model and derivation
+
+Full derivation: [`docs/eom.md`](docs/eom.md). Generalised coordinates
+q = (x, y, θ1, θ2) (tractor rear-axle centre, tractor and trailer headings)
+with three no-lateral-slip constraints A(q, δ) q̇ = 0 (tractor rear axle,
+steered front axle, trailer axle). Lagrange's equations with multipliers,
+M(q) q̈ + c = Q F + Aᵀλ, are projected onto the null space of A,
+q̇ = S(q, δ) v, which leaves one dynamic equation for the rear-axle speed:
+
+```
+m̃(φ, δ) v̇ = F − ½ v [ ∂m̃/∂φ · v (κ1 − κ2) + ∂m̃/∂δ · ω ]
+m̃ = m1 + J1 κ1² + m2 g² + J2 κ2²                 (effective mass, = Sᵀ M S)
+κ1 = tan δ / L1,  κ2 = (sin φ + h κ1 cos φ) / L2,  g = cos φ − h κ1 sin φ,  φ = θ1 − θ2
+```
+
+State (x, y, θ1, θ2, v, δ), input (drive force F, steering rate ω). The
+rolling constraints do no work, so with F = 0 the kinetic energy ½ m̃ v² is
+conserved for any steering motion (the speed changes as m̃ changes). The Rust
+model (`model.rs`) has analytic Jacobians; the controllers use the exact
+Jacobian of the discrete RK4 map (`integrate.rs`).
+
+**Symbolic cross-check.** [`tools/eom_sympy.py`](tools/eom_sympy.py)
+re-derives the equations in SymPy from the Lagrangian alone and checks
+A S = 0, Sᵀ M S = m̃ and T(q, S v) = ½ m̃ v² symbolically. At 48 random
+states, inputs and parameter sets (each parameter scaled by 0.7 to 1.3), the
+projected equations agree with the multiplier (KKT) solution to 8.5e-15
+(relative). These 48 points are stored as test vectors, and the Rust `f`,
+∂f/∂x and ∂f/∂u match them to 8.3e-15, 2.0e-15 and 3.9e-14
+([`results/vehicle_dynamics/cargo_test.txt`](results/vehicle_dynamics/cargo_test.txt)).
+
+### Validation against an independent simulation
+
+[`tools/reference_sim.py`](tools/reference_sim.py) integrates the
+**maximal-coordinate DAE** (q, q̇, δ with the multipliers solved at every
+step, Baumgarte-stabilised) with SciPy DOP853 at rtol = atol = 1e-11. It
+shares nothing with the Rust code except the physical parameters and the
+input histories. Both are driven with the same inputs: a driven case
+(F = 2 + 4 sin 0.4t kN, ω = 0.15 sin 0.7t rad/s, 40 s) and a passive one
+(F = 0, ω = 0.25 cos 0.5t rad/s, 60 s). Source:
+[`results/vehicle_dynamics/validation.json`](results/vehicle_dynamics/validation.json).
+
+| case | RMS position error | max position error | RMS trailer heading | RMS speed | energy |
+|---|---:|---:|---:|---:|---|
+| driven, RK4 h = 0.01 s | 3.6e-10 m | 9.0e-10 m | 1.9e-11 rad | 8.0e-12 m/s | E(t) − E(0) − ∫F v dt within 2.2e-7 of max E for both (trapezoidal quadrature of the work) |
+| passive, RK4 h = 0.01 s | 1.4e-10 m | 3.2e-10 m | 7.3e-12 rad | 2.6e-11 m/s | drift 2.1e-11 (Rust), 2.2e-12 (SciPy) relative |
+
+Halving the RK4 step to h = 0.02 s raises the position error by 2^3.97 and
+2^4.01, the expected fourth order. In the passive run the speed varies
+between 3.97 and 4.62 m/s while the kinetic energy stays constant.
+
+![validation](results/vehicle_dynamics/validation.png)
+
+What this does and does not show: the reduction, the hand-derived effective
+mass and its derivatives, the Jacobians and the integration are right for
+this model. It does not show that the model matches a real truck: both sides
+share the same physical assumptions (below).
+
+### Reference trajectory
+
+The tractor alone is differentially flat with the rear-axle centre as the
+flat output, so heading, speed, curvature, steering angle (δ = atan(L1 κ)),
+steering rate (from the third derivative) and, through the speed equation,
+drive force follow from the minimum-snap path. Minimum snap is C⁶, so all of
+them are continuous. The trailer heading is not taken from a flat output; it
+is integrated along the tractor path (`θ̇2 = v κ2`, stable when driving
+forward), and the force is then computed from the full model, so the
+reference satisfies the equations of motion. Choices worth knowing about:
+
+- The planner starts and ends at rest, where curvature grows like 1/t³, so
+  the reference is the window with speed ≥ 1 m/s (6.9 s to 53.5 s of a 60.1 s
+  plan, 932 samples at 20 Hz). It starts and ends with about 15° of steering.
+- The library's trapezoidal time allocation treats every segment as
+  rest-to-rest, which made the speed dip to 0.64 m/s at the waypoints. The
+  scenario uses cruise-speed segment times (5 m/s) with the first and last
+  segment stretched 3×. A 2× stretch gave 0.90 m/s² peak acceleration and a
+  reference force above the 15 kN limit.
+- Resulting reference: speed 1.0 to 5.2 m/s, |δ| ≤ 0.26 rad, |ω| ≤ 0.12 rad/s,
+  |F| ≤ 11.4 kN, articulation ≤ 0.31 rad, lateral acceleration ≤ 1.09 m/s².
+
+![reference](results/vehicle_dynamics/reference.png)
+
+### Controllers
+
+- **LQR** (`lqr.rs`): at each of the 932 reference samples the discrete model
+  (5 RK4 steps of 10 ms, input held for the 50 ms control period) is
+  linearised about the reference and frozen, and the infinite-horizon DARE is
+  solved with my own **structured doubling** iteration (`dare.rs`). The
+  schedule takes 45 ms to compute; the largest DARE residual is 5.6e-14 and
+  the largest frozen closed-loop spectral radius 0.994. The solver matches
+  SciPy's `solve_discrete_are` to 1.1e-14 on 12 random systems and agrees with
+  plain Riccati iteration. Weights by Bryson's rule (0.25 m, 0.05 rad,
+  0.1 rad, 0.5 m/s, 0.1 rad, 5 kN, 0.1 rad/s).
+- **LTV-MPC** (`mpc.rs`): 2 s horizon (40 steps) along the same
+  linearisations, sparse QP with 320 variables, 240 equality and 320
+  inequality rows, solved with [Clarabel](https://github.com/oxfordcontrol/Clarabel.rs)
+  (pure-Rust interior point). Constraints: |F| ≤ 15 kN, steering rate
+  |ω| ≤ 0.25 rad/s, steering angle |δ| ≤ 0.55 rad, force slew ≤ 10 kN/s.
+  Same Q and R as the LQR; terminal cost is the LQR cost-to-go.
+- The simulated plant clips F, its slew rate and ω, stops δ at ±0.55 rad,
+  and is integrated with RK4 at 10 ms.
+
+### LQR vs MPC
+
+From [`results/vehicle_dynamics/closed_loop.json`](results/vehicle_dynamics/closed_loop.json)
+(891 control samples, 44.6 s; "input viol." counts samples in which the
+**commanded** F or ω exceeded its bound, "slew viol." commanded force steps
+above 10 kN/s; the actuator clipped both). Times are per control step on an
+AMD Ryzen 5 8645HS under WSL2, shared with other jobs.
+
+| case | controller | RMS pos [m] | max pos [m] | RMS trailer axle [m] | input viol. | slew viol. | median time [µs] | p99 time [µs] |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| nominal | LQR | 0.001 | 0.003 | 0.001 | 0 | 0 | 0.03 | 0.23 |
+| nominal | MPC | 0.000 | 0.001 | 0.000 | 0 | 0 | 2783 | 6168 |
+| initial offset 1 m, 0.05 rad | LQR | 0.275 | 1.038 | 0.339 | 6 | 5 | 0.04 | 0.13 |
+| initial offset 1 m, 0.05 rad | MPC | 0.286 | 1.038 | 0.346 | 0 | 0 | 2869 | 10404 |
+| initial offset 3 m | LQR | 0.779 | 3.000 | 0.973 | 72 | 7 | 0.02 | 0.10 |
+| initial offset 3 m | MPC | 0.809 | 3.000 | 1.000 | 0 | 0 | 2547 | 5130 |
+| mass and inertia −20 % | LQR | 0.055 | 0.116 | 0.055 | 0 | 0 | 0.03 | 0.13 |
+| mass and inertia −20 % | MPC | 0.055 | 0.116 | 0.055 | 0 | 0 | 2548 | 5090 |
+| mass and inertia +20 % | LQR | 0.057 | 0.121 | 0.056 | 0 | 0 | 0.04 | 0.14 |
+| mass and inertia +20 % | MPC | 0.057 | 0.121 | 0.057 | 0 | 0 | 2646 | 4766 |
+| force disturbance −3 kN | LQR | 0.150 | 0.160 | 0.151 | 0 | 0 | 0.03 | 0.27 |
+| force disturbance −3 kN | MPC | 0.152 | 0.160 | 0.151 | 0 | 0 | 2923 | 6527 |
+| steering bias 0.02 rad | LQR | 0.155 | 0.174 | 0.151 | 0 | 0 | 0.03 | 0.07 |
+| steering bias 0.02 rad | MPC | 0.156 | 0.174 | 0.154 | 0 | 0 | 2691 | 5369 |
+| combined (+20 %, −3 kN, bias, 1 m offset) | LQR | 0.591 | 1.534 | 0.623 | 172 | 221 | 0.03 | 0.07 |
+| combined (+20 %, −3 kN, bias, 1 m offset) | MPC | 0.650 | 1.677 | 0.677 | 0 | 0 | 2960 | 6275 |
+
+Neither controller hit the steering stop and no QP failed. What the numbers
+say:
+
+- **Tracking error is about the same.** Away from the limits, LTV-MPC with
+  the LQR cost-to-go as terminal cost computes nearly the LQR law. In the
+  combined case MPC was slightly worse (RMS 0.650 vs 0.591 m).
+- **Constraints are where they differ.** After a 3 m offset the LQR asks
+  for steering rates up to about 1 rad/s against a 0.25 rad/s limit
+  (72 samples over a bound) and relies on the actuator to clip; MPC plans
+  within the limits (0 violations in every case). With these mild weights
+  the clipped LQR still recovered well, so the cost of ignoring the
+  constraints was small here.
+- **Mass and inertia ±20 % hardly matter** (RMS 0.055 to 0.057 m): with
+  ideal rolling constraints mass only enters the speed equation, so the
+  error is along the path. A tyre model would couple mass and inertia into
+  the lateral dynamics.
+- **Constant disturbances leave constant offsets** (0.15 m for −3 kN and for
+  a 0.02 rad steering bias) for both controllers, because neither has
+  integral action.
+- **Cost:** the LQR law is one 2×6 matrix-vector product (tens of
+  nanoseconds, near the timer resolution); an MPC step takes a median of
+  2.5 to 3.0 ms and a p99 of 4.8 to 10.4 ms, inside the 50 ms period.
+
+![tracking](results/vehicle_dynamics/tracking_3m.png)
+
+### Tests, Bazel and reproduction
+
+`cargo test -p trajcore-dyn`: 9 unit tests (Jacobians and the discrete RK4
+Jacobian against central differences, power balance, inverse dynamics, DARE
+against value iteration and closed-loop stability), the SymPy vector test,
+the SciPy DARE test, 3 closed-loop regression tests (reference feasibility
+and LQR schedule; LQR over the whole manoeuvre in three cases; 300 MPC steps
+from a 3 m offset with zero constraint violations and < 0.1 m error at the
+end) and 4 doc tests. Bazel has the matching targets: `bazel test //...` now
+passes 21/21 on the host
+([`results/vehicle_dynamics/bazel_test_host.txt`](results/vehicle_dynamics/bazel_test_host.txt)),
+and under `--config=qemu_aarch64` 19 pass and the 2 doc tests are skipped
+([`results/vehicle_dynamics/aarch64_qemu_test.txt`](results/vehicle_dynamics/aarch64_qemu_test.txt)).
+
+```bash
+pip install -r tools/requirements.txt matplotlib
+python3 tools/eom_sympy.py              # re-derive, check, rewrite testdata/vehicle/eom_vectors.csv
+scripts/vehicle_dyn_results.sh          # tests, validation, LQR vs MPC, plots -> results/vehicle_dynamics/
+```
+
+### Limits of the vehicle model and controllers
+
+- **Simulation only.** No vehicle, no hardware; the parameters describe a
+  generic 22 t tractor-semitrailer, not a measured one.
+- **No tyre model:** wheels roll without lateral slip (the infinite
+  cornering-stiffness limit). This is a manoeuvring-speed model; the
+  reference peaks at 1.09 m/s² lateral acceleration, where real tyres
+  already run at noticeable slip angles. No load transfer, roll or
+  suspension; rigid bodies; single-track axles; no powertrain, brake or
+  steering dynamics beyond rate and angle limits; no rolling resistance or
+  drag (a constant force stands in for them).
+- **Validation is against the same physics** derived and integrated
+  independently, which checks the mathematics and the code, not the
+  modelling assumptions.
+- **Frozen-time gain scheduling:** each gain is the DARE solution of the
+  model frozen at one reference sample. This is not the time-varying optimal
+  LQR, and frozen-time stability does not prove stability of the
+  time-varying loop.
+- **No integral action or disturbance estimation**, hence the steady
+  offsets; no soft constraints (the δ bound stayed feasible here because δ
+  is reached only through the rate-limited ω); no terminal set, so no formal
+  MPC stability guarantee. Forward driving only: reversing makes the hitch
+  angle unstable and is not covered.
+
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs three jobs on `ubuntu-24.04`:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs four jobs on `ubuntu-24.04`:
 
 1. **cargo:** `fmt --check`, `clippy -D warnings` (pedantic), `cargo test`, then
    `cargo test --workspace` (with Eigen for the parity crate) and a bench compile.
@@ -318,6 +531,11 @@ Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/be
 3. **aarch64:** cross toolchain plus QEMU, `bazel build --config=aarch64 //...`,
    `bazel test --config=qemu_aarch64 //...`, and a check that the CLI binary is
    ARM aarch64.
+4. **vehicle-dynamics:** re-derives the equations of motion in SymPy and checks
+   the stored test vectors, runs the `trajcore-dyn` tests, validates the Rust
+   model against the SciPy reference simulation, and runs the LQR/MPC comparison.
+   A local run of these steps is in
+   [`results/vehicle_dynamics/ci_local_run.txt`](results/vehicle_dynamics/ci_local_run.txt).
 
 ## Limits (read before quoting)
 
@@ -326,6 +544,9 @@ Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/be
   tracker and the CLI, but the planner is the same formulation.
 - **Not flown.** Nothing here has run on a vehicle. The numbers are from tests,
   QEMU and a desktop benchmark.
+- **The tractor-semitrailer work is simulation only** and has its own list of
+  limits (no tyre model, rigid bodies, frozen-time gain scheduling, no integral
+  action): see [the end of its section](#limits-of-the-vehicle-model-and-controllers).
 - **The tracking controller is deliberately simple:** pure pursuit on a kinematic
   unicycle with exact integration, with no dynamics, actuator lag, noise or slip. It
   tracks the x-y projection only.
