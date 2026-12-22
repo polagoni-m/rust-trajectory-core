@@ -355,6 +355,10 @@ Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/be
   O(m) scaling; gradient-based time allocation.
 - Hermetic C++ toolchains (`toolchains_llvm` with a sysroot) and a remote cache in CI.
 
+## Docs
+
+- [Design notes](docs/DESIGN_NOTES.md): pipeline, key equations, design choices and where each result comes from.
+
 ## Licence
 
 MIT (see [LICENSE](LICENSE)). `cpp_reference/` is copied from
