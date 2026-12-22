@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/polagoni-m/rust-trajectory-core/actions/workflows/ci.yml/badge.svg)](https://github.com/polagoni-m/rust-trajectory-core/actions/workflows/ci.yml)
 
+![Minimum-snap slalom plan tracked by pure pursuit](docs/media/demo.gif)
+
+*Simulation: the trajcore minimum-snap planner's slalom path through six waypoints, tracked by the pure-pursuit controller on a unicycle model, with speed and cross-track error, sped up (committed `results/plan_slalom.csv` and `results/track_slalom.csv`)*
+
 A Rust library and CLI for robot trajectory generation and tracking:
 
 - **minimum-snap** (or minimum-jerk/-acceleration/-crackle) piecewise polynomials
