@@ -362,6 +362,7 @@ Reproduce: `cargo bench -p trajcore-cpp --bench generation && python3 scripts/be
 ## Docs
 
 - [Design notes](docs/DESIGN_NOTES.md): pipeline, key equations, design choices and where each result comes from.
+- Extension branch: [`vehicle-dynamics-control`](https://github.com/polagoni-m/rust-trajectory-core/tree/vehicle-dynamics-control) (tractor-semitrailer model with LQR and MPC tracking).
 
 ## Licence
 
