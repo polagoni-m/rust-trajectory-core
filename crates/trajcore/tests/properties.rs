@@ -125,7 +125,7 @@ proptest! {
         prop_assert!(v.max(a) >= 1.0 - 2e-3, "no active limit: v={v} a={a}");
     }
 
-    /// Stretching every duration by s traces the same path: p_s(s t) = p(t),
+    /// Stretching every duration by s traces the same path: `p_s(s t) = p(t)`,
     /// and the velocity scales by 1/s.
     #[test]
     fn uniform_time_scaling_preserves_the_path(
